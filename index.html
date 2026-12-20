@@ -14,7 +14,6 @@
       background-color: #0b0f17;
       color: #e5e7eb;
     }
-    /* Custom scrollbar for clean dark UI */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #111827; }
     ::-webkit-scrollbar-thumb { background: #374151; border-radius: 9999px; }
@@ -38,6 +37,13 @@
           class="bg-[#0b0f17] text-white placeholder-gray-400 text-sm rounded-lg px-3 py-1.5 border border-blue-300/30 focus:outline-none focus:ring-2 focus:ring-white/60 w-44 sm:w-56"
         />
         <button
+          id="adminToggleBtn"
+          type="button"
+          class="text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition"
+        >
+          Admin: Locked
+        </button>
+        <button
           id="shareLinkBtn"
           type="button"
           class="text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition"
@@ -56,9 +62,7 @@
 
     <!-- Navigation Tabs -->
     <nav class="bg-[#111827] border-b border-gray-800 overflow-x-auto">
-      <div id="tabBar" class="max-w-7xl mx-auto px-2 sm:px-6 flex items-center gap-1 sm:gap-2 min-w-max">
-        <!-- Tabs rendered via JS -->
-      </div>
+      <div id="tabBar" class="max-w-7xl mx-auto px-2 sm:px-6 flex items-center gap-1 sm:gap-2 min-w-max"></div>
     </nav>
   </header>
 
@@ -119,123 +123,23 @@
       Open access • Initializing sync...
     </div>
 
-    <!-- Editorial Daily Login Board (Shown only on Editorial tab) -->
+    <!-- Editorial Daily Login Board -->
     <section id="editorialBoard" class="hidden bg-[#111827] border border-gray-800 rounded-xl p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="text-sm font-semibold text-white">Daily login board — Edit 1 to Edit 5</h2>
         <span class="text-xs text-gray-400">Stays IN USE across dates until logged out</span>
       </div>
-      <div id="editorialSlots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <!-- Edit 1–5 slots rendered via JS -->
-      </div>
+      <div id="editorialSlots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
     </section>
 
     <!-- Entries List -->
-    <section id="entriesList" class="space-y-3">
-      <!-- Entries rendered via JS -->
-    </section>
+    <section id="entriesList" class="space-y-3"></section>
   </main>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-gray-900 border border-gray-700 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
 
-  <!-- Gate Pass Modal (JCCTV Inventory — 73 Items) -->
-  <div id="gatePassModal" class="fixed inset-0 z-40 hidden bg-black/75 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-3xl max-h-[92vh] shadow-2xl flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-800 shrink-0">
-        <h3 id="gpModalTitle" class="text-base sm:text-lg font-semibold text-white">New Equipment gate pass (JCCTV inventory)</h3>
-        <button id="closeGpModal" type="button" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-      <form id="gatePassForm" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
-        <input type="hidden" id="gpId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Date issued</label>
-            <input id="gpDateIssued" type="date" required class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Pass serial no.</label>
-            <input id="gpSerialNo" type="text" placeholder="e.g. GP-2026-001" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div id="gpPurposeWrap">
-          <label class="block text-xs text-gray-400 mb-1">Production / purpose</label>
-          <input id="gpPurpose" type="text" placeholder="e.g. Sunday Service / Outside Broadcast" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-        </div>
-        <!-- Church Services specific dropdowns -->
-        <div id="gpChurchTopFields" class="hidden space-y-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Service day / programme</label>
-            <select id="gpServiceDay" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></select>
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Logged out at service</label>
-            <select id="gpLoggedOutService" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Issued by</label>
-            <input id="gpIssuedBy" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Issued to (borrower)</label>
-            <input id="gpIssuedTo" type="text" required placeholder="Borrower name" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Security officer name</label>
-          <input id="gpSecurityOfficer" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-        </div>
-        <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer select-none">
-          <input id="gpShowOnlyIssued" type="checkbox" class="rounded bg-[#0b0f17] border-gray-600 text-blue-500" />
-          <span>Show only issued items</span>
-        </label>
-
-        <!-- Dynamic 73-item Inventory List -->
-        <div id="gpInventoryList" class="space-y-4"></div>
-
-        <!-- Bottom Sign-off Fields -->
-        <div class="space-y-3 pt-3 border-t border-gray-800">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Other items not listed (describe)</label>
-            <textarea id="gpOtherItems" rows="2" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
-          </div>
-          <div id="gpChurchReturnField" class="hidden">
-            <label class="block text-xs text-gray-400 mb-1">Logged in at service</label>
-            <select id="gpLoggedInService" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></select>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-gray-400 mb-1">Equipment returned by</label>
-              <input id="gpReturnedBy" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-gray-400 mb-1">Date returned</label>
-              <input id="gpDateReturned" type="date" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Security check on return (name)</label>
-            <input id="gpSecurityReturn" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Details</label>
-            <textarea id="gpDetails" rows="2" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-800">
-          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-[#5a7fc8] hover:bg-[#4b70b8] rounded-lg">Save gate pass</button>
-          <button id="gpTickAllReturnedBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-200 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg">Tick all issued as returned</button>
-          <button id="cancelGpBtn" type="button" class="px-4 py-2 text-sm text-gray-300 hover:text-white bg-gray-800 rounded-lg">Cancel</button>
-          <button id="deleteGpBtn" type="button" class="hidden ml-auto text-xs font-medium text-red-400 hover:text-red-300">Delete pass</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Entry Modal -->
+  <!-- Standard Entry Modal (OB, Editorial, Transmission, Challenges) -->
   <div id="entryModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
     <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-800">
@@ -254,12 +158,10 @@
             <input id="entryUser" type="text" required placeholder="Your name" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
           </div>
         </div>
-
         <div>
           <label id="entryTitleLabel" class="block text-xs text-gray-400 mb-1">Title / Suite / Equipment</label>
           <input id="entryTitle" type="text" required placeholder="e.g. Edit 1 / Camera 2 / Sunday Service" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Start / Time Out</label>
@@ -270,7 +172,6 @@
             <input id="entryEndTime" type="time" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Status</label>
@@ -286,15 +187,11 @@
             <input id="entryCondition" type="text" placeholder="Working well" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
           </div>
         </div>
-
-        <!-- Tab-Specific Extra Fields (Rendered dynamically per activeTab) -->
         <div id="dynamicFields" class="space-y-3 pt-2 border-t border-gray-800/80"></div>
-
         <div>
           <label class="block text-xs text-gray-400 mb-1">Details / Notes</label>
           <textarea id="entryNotes" rows="3" placeholder="Equipment serials, gate pass details, issues noted..." class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
         </div>
-
         <div class="flex items-center justify-between pt-2 border-t border-gray-800">
           <button id="deleteEntryBtn" type="button" class="hidden text-xs font-medium text-red-400 hover:text-red-300">Delete entry</button>
           <div class="flex items-center gap-2 ml-auto">
@@ -303,6 +200,145 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Gate Pass / Church Services Equipment Modal -->
+  <div id="gatePassModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-800">
+        <h3 id="gatePassModalTitle" class="text-base font-semibold text-white">New Equipment gate pass (JCCTV inventory)</h3>
+        <button id="closeGatePassModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="gatePassForm" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="gpId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Date issued</label>
+            <input id="gpDateIssued" type="date" required class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Pass serial no.</label>
+            <input id="gpSerialNo" type="text" placeholder="e.g. GP-2026-001" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div id="gpChurchFields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Service day / programme</label>
+            <select id="gpServiceDay" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+              <option value="-">-</option>
+              <option value="Sunday 1st Service">Sunday 1st Service</option>
+              <option value="Sunday 2nd Service">Sunday 2nd Service</option>
+              <option value="Midweek Service">Midweek Service</option>
+              <option value="Night Vigil">Night Vigil</option>
+              <option value="Special Event">Special Event</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Logged out at service</label>
+            <select id="gpLoggedOutService" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+              <option value="-">-</option>
+              <option value="Sunday 1st Service">Sunday 1st Service</option>
+              <option value="Sunday 2nd Service">Sunday 2nd Service</option>
+              <option value="Midweek Service">Midweek Service</option>
+              <option value="Night Vigil">Night Vigil</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Logged in at service</label>
+            <select id="gpLoggedInService" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+              <option value="-">-</option>
+              <option value="Sunday 1st Service">Sunday 1st Service</option>
+              <option value="Sunday 2nd Service">Sunday 2nd Service</option>
+              <option value="Midweek Service">Midweek Service</option>
+              <option value="Night Vigil">Night Vigil</option>
+            </select>
+          </div>
+        </div>
+        <div id="gpPurposeRow">
+          <label class="block text-xs text-gray-400 mb-1">Production / purpose</label>
+          <input id="gpPurpose" type="text" placeholder="e.g. Outside broadcast / Sunday coverage" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Issued by</label>
+            <input id="gpIssuedBy" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Issued to (borrower)</label>
+            <input id="gpIssuedTo" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Security officer name</label>
+          <input id="gpSecurityName" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+          <input id="gpOnlyIssuedToggle" type="checkbox" class="rounded border-gray-600 bg-[#0b0f17]" />
+          Show only issued items
+        </label>
+        <div id="gpItemsContainer" class="space-y-3"></div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Other items not listed (describe)</label>
+          <input id="gpOtherItems" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Equipment returned by</label>
+            <input id="gpReturnedBy" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Date returned</label>
+            <input id="gpDateReturned" type="date" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Security check on return (name)</label>
+          <input id="gpSecurityReturn" type="text" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Details</label>
+          <textarea id="gpDetails" rows="2" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-800">
+          <button id="deleteGpBtn" type="button" class="hidden text-xs font-medium text-red-400 hover:text-red-300">Delete gate pass</button>
+          <div class="flex flex-wrap items-center gap-2 ml-auto">
+            <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-[#5a7fc8] hover:bg-[#4b70b8] rounded-lg">Save gate pass</button>
+            <button id="markAllReturnedBtn" type="button" class="px-3 py-2 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-white rounded-lg">Tick all issued as returned</button>
+            <button id="cancelGpBtn" type="button" class="px-4 py-2 text-sm text-gray-300 hover:text-white bg-gray-800 rounded-lg">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-800">
+        <h3 class="text-base font-semibold text-white">Admin / Supervisor Mode</h3>
+        <button id="closeAdminModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-gray-400">
+          Unlock Admin mode to force-logout other operators' Edit 1–5 slots, delete entries/passes, import JSON, or change the Sync URL.
+        </p>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Admin PIN</label>
+          <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="unlockAdminBtn" type="button" class="px-4 py-2 text-xs font-semibold bg-[#5a7fc8] hover:bg-[#4b70b8] text-white rounded-lg">Unlock Admin</button>
+          <button id="lockAdminBtn" type="button" class="px-4 py-2 text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg">Lock Admin</button>
+        </div>
+        <div class="pt-3 border-t border-gray-800 space-y-2">
+          <label class="block text-xs text-gray-400">Change Admin PIN (when unlocked)</label>
+          <div class="flex gap-2">
+            <input id="newAdminPinInput" type="password" placeholder="New PIN" class="flex-1 bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-xs text-white" />
+            <button id="saveNewAdminPinBtn" type="button" class="px-3 py-2 text-xs bg-gray-800 hover:bg-gray-700 text-white rounded-lg">Update PIN</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -337,12 +373,14 @@
 
   <script>
     (function () {
-      // Working Google Apps Script Web App URL
       const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwcPCDGkkHMYTSu4_BC26Oh14uZ5CwN1DURK6a8GCPdToDqgvGLl2A66ZoXKkE70_cZ/exec";
 
       const STORAGE_DATA_KEY = "jcctv_elog_data_v2";
       const STORAGE_USER_KEY = "jcctv_elog_user";
       const STORAGE_SYNC_KEY = "jcctv_canvas_sync_url";
+      const STORAGE_ADMIN_PIN_KEY = "jcctv_elog_admin_pin";
+      const STORAGE_ADMIN_UNLOCKED_KEY = "jcctv_elog_admin_unlocked";
+      const DEFAULT_ADMIN_PIN = "JCC2026";
 
       const TABS = [
         { id: "ob", label: "OB Equipment" },
@@ -354,253 +392,165 @@
       ];
 
       const EDIT_SUITES = ["Edit 1", "Edit 2", "Edit 3", "Edit 4", "Edit 5"];
-      const EDIT_SLOTS = ["Edit 1", "Edit 2", "Edit 3", "Edit 4", "Edit 5"];
-      const EDM = EDIT_SLOTS.concat([
-        "Editorial Supervisor Machine",
-        "Maxwell Shakwila Machine",
-        "Karoki Machine",
-        "Mosphene Machine",
-        "Editorial/NAS Projection Machine",
-        "OB Laptop"
-      ]);
-      const TXM = [
-        "Playout PC",
-        "Encoder",
-        "Video switcher",
-        "Streaming PC",
-        "Router / modem",
-        "Audio mixer",
-        "Monitor wall",
-        "Graphics PC"
-      ];
-      const DEPT = ["Production", "Editorial", "Transmission", "Other"];
-      const SERV = [
-        "Morning Glory",
-        "Focus",
-        "Kesha",
-        "Revivals",
-        "Family Glory (Sunday)",
-        "Joint Swahili/English service (Sunday)",
-        "Family Miracle service (Sunday)"
-      ];
 
-      // Full 37-item OB Equipment daily gate pass list
-      const OB_INVENTORY_CATEGORIES = [
+      const INVENTORY_SECTIONS = [
         {
-          name: "Daily outside broadcasting equipment",
+          section: "PHOTOGRAPHY",
           items: [
-            "BLACKMAGIC CAMERA", "BLACKMAGIC BATTERY", "SONY Z190 CAMERA", "Z190 CHARGER",
-            "Z190 BATTERIES", "SONY Z150 CAMERA", "SMALL RIG BATTERIES", "JVC CAMERAS",
-            "JVC CAMERA CHARGERS", "CAMERA TRIPODS", "SOUND CARD", "TYPE C CABLES",
-            "AV MATRIX MIXER PLUS P/ADAPTER", "HDMIs", "SDIs", "XLR CABLES",
-            "STREAMING LAPTOP PLUS MOUSE", "CAME TV LIGHTS", "GVM LIGHTS", "HEADPHONES",
-            "EXTENSION CABLES", "SD CARD READER", "LIGHTING TRIPODS", "SHURE LAPELS",
-            "SDI TO HDMI CONVERTER", "SD CARDS", "CF CARDS", "CF CARD READER",
-            "CAMERA REEL", "TRANSMITTER KIT", "ZOOM LIVE TRAK MIXER", "TALK BACKS",
-            "FEELWORLD MIXER", "BLACKMAGIC ATEM SWITCHER", "BLACKMAGIC SWITCHER",
-            "DRONE", "ROUTER NA POWER CHORD"
-          ].map((name, idx) => ({ id: idx + 1, name }))
-        }
-      ];
-
-      // Full 12-item Church Services equipment log list (with default qty)
-      const CHURCH_INVENTORY_CATEGORIES = [
-        {
-          name: "Church services equipment",
-          items: [
-            { id: 1, name: "BLACKMAGIC CAMERA", qty: "1" },
-            { id: 2, name: "BLACKMAGIC BATTERY", qty: "1" },
-            { id: 3, name: "BLACKMAGIC CHARGER", qty: "1" },
-            { id: 4, name: "CF CARD", qty: "1" },
-            { id: 5, name: "SONY Z150 CAMERA", qty: "1" },
-            { id: 6, name: "SONY Z190 BATTERIES", qty: "2" },
-            { id: 7, name: "SONY CHARGER", qty: "1" },
-            { id: 8, name: "JVC CAMERA", qty: "1" },
-            { id: 9, name: "JVC CAMERA CHARGER", qty: "1" },
-            { id: 10, name: "CAMERA TRIPODS", qty: "3" },
-            { id: 11, name: "SAMSUNG SD CARD 250GB", qty: "1" },
-            { id: 12, name: "SANDISK SD CARD 250GB (BLACK)", qty: "1" }
-          ]
-        }
-      ];
-
-      // Full 73-item JCCTV Inventory Gate Pass Catalog
-      const INVENTORY_CATEGORIES = [
-        {
-          name: "PHOTOGRAPHY",
-          items: [
-            { id: 1, name: "CAMERA - CANON 90D" },
-            { id: 2, name: "LENS - 18-135MM" },
-            { id: 3, name: "LENS - EFS 55-250MM" },
-            { id: 4, name: "LENS - 18-55MM" },
-            { id: 5, name: "BATTERY CHARGER - CANON" },
-            { id: 6, name: "BATTERY - CANON" },
-            { id: 7, name: "CAMERA BAG" },
-            { id: 8, name: "SPEEDLIGHT - TT560II" },
-            { id: 9, name: "GIMBLE STABILIZER - RS3 MINI" },
-            { id: 10, name: "BATTERY CHARGER - ENERGIZER" },
-            { id: 11, name: "2 TB HDD HARD DRIVE - SEAGATE" },
-            { id: 12, name: "SD CARD - SANDISK" },
-            { id: 13, name: "HANDSET - INFINIX X657C" },
-            { id: 14, name: "HANDSET - NOKIA KADUDU" },
-            { id: 15, name: "CARD READER - CARD READER HUB" },
-            { id: 16, name: "HEADSET - AUDIO TECHNICA" }
+            [1, "CAMERA - CANON 90D", 1],
+            [2, "LENS - 18-135MM", 1],
+            [3, "LENS - EFS 55-250MM", 1],
+            [4, "LENS - 18-55MM", 1],
+            [5, "BATTERY CHARGER - CANON", 1],
+            [6, "BATTERY - CANON", 1],
+            [7, "CAMERA BAG", 1],
+            [8, "SPEEDLIGHT - TT560II", 1],
+            [9, "GIMBLE STABILIZER - RS3 MINI", 1],
+            [10, "BATTERY CHARGER - ENERGIZER", 1],
+            [11, "2 TB HDD HARD DRIVE - SEAGATE", 1],
+            [12, "SD CARD - SAND DISK", 1],
+            [13, "HANDSET - INFINIX X657C", 1],
+            [14, "HANDSET - NOKIA KADUDU", 1],
+            [15, "CARD READER - CARD READER HUB", 1],
+            [16, "HEADSET - AUDIO TECHNICA", 1]
           ]
         },
         {
-          name: "SOUND",
+          section: "SOUND",
           items: [
-            { id: 17, name: "SOUND MIXER - YAMAHA TF5" },
-            { id: 18, name: "SOUND MIXER - ZOOM LIVE TRACK" },
-            { id: 19, name: "SOUND CARD - SCARLET 212" },
-            { id: 20, name: "SOUND CARD - USB SOUNDCARD" },
-            { id: 21, name: "LAPEL - SHURE BLX88 DUAL" },
-            { id: 22, name: "LAPEL - COMICA CVM-WM200(A) DUAL" },
-            { id: 23, name: "LAPEL - SENNHEISER XW2" },
-            { id: 24, name: "LAPEL - COMICA BOOMX-U DUAL" },
-            { id: 25, name: "AUDIO TECHNICA CONDENSER - AT897" },
-            { id: 26, name: "PODCAST MICS - SHURE SM7B" },
-            { id: 27, name: "PODCAST MIC STANDS" },
-            { id: 28, name: "JCC TV MIC HOLDERS" },
-            { id: 29, name: "TALKBACKS - BOAFED" },
-            { id: 30, name: "HEADPHONES - AUDIOTECHNICA ATH-M20X" },
-            { id: 31, name: "LAPTOP - MACBOOK Air" },
-            { id: 32, name: "TRANSMITTER - DJI" }
+            [17, "SOUND MIXER - YAMAHA TF5", 1],
+            [18, "SOUND MIXER - ZOOM LIVE TRACK", 1],
+            [19, "SOUND CARD - SCARLET 212", 1],
+            [20, "SOUND CARD - USB SOUNDCARD", 1],
+            [21, "LAPEL - SHURE BLX88 DUAL", 1],
+            [22, "LAPEL - COMICA CVM-WM200(A) DUAL", 1],
+            [23, "LAPEL - SENNHISER XW2", 1],
+            [24, "LAPEL - COMICA BOOMX-U DUAL", 1],
+            [25, "AUDIO TECHNICA CONDENSER - AT897", 1],
+            [26, "PODCAST MICS - SHURE SM7B", 1],
+            [27, "PODCASTMIC STANDS", 1],
+            [28, "JCC TV MIC HOLDERS", 1],
+            [29, "TALKBACKS - BOAFED", 1],
+            [30, "HEADPHONES - AUDIOTECHNICA ATH M20X", 1],
+            [31, "LAPTOP - MACBOOK Air", 1],
+            [32, "TRANSMITTER - DJI", 1]
           ]
         },
         {
-          name: "CAMERAS",
+          section: "CAMERAS",
           items: [
-            { id: 33, name: "BLACKMAGIC - URSA" },
-            { id: 34, name: "BLACKMAGIC - BATTERIES" },
-            { id: 35, name: "BLACKMAGIC - CHARGER" },
-            { id: 36, name: "BLACKMAGIC - 1 TB CF CARD" },
-            { id: 37, name: "BLACKMAGIC - CARD READER" },
-            { id: 38, name: "BLACKMAGIC - V BATTERY MOUNTS" },
-            { id: 39, name: "LENS - CANON 75-200MM" },
-            { id: 40, name: "LENS - XEEN" },
-            { id: 41, name: "SONY - PXW-Z190" },
-            { id: 42, name: "SONY - CHARGER" },
-            { id: 43, name: "SONY - BATTERY" },
-            { id: 44, name: "SONY - PXW-Z150" },
-            { id: 45, name: "SONY - BATTERY CHARGER" },
-            { id: 46, name: "SONY - CAMERA CHARGER" },
-            { id: 47, name: "SONY - CAMERA" },
-            { id: 48, name: "SONY - BATTERIES" },
-            { id: 49, name: "SONY - CHARGER" },
-            { id: 50, name: "JVC - 4K CAM" },
-            { id: 51, name: "JVC - CHARGER" },
-            { id: 52, name: "JVC - BATTERIES" },
-            { id: 53, name: "SD CARDS - SAMSUNG" },
-            { id: 54, name: "TRIPOD" },
-            { id: 55, name: "WEIGHTS" }
+            [33, "BLACKMAGIC - URSA", 1],
+            [34, "BLACKMAGIC - BATTERIES", 1],
+            [35, "BLACKMAGIC - CHARGER", 1],
+            [36, "BLACKMAGIC - 1 TB CF CARD", 1],
+            [37, "BLACKMAGIC - CARD READER", 1],
+            [38, "BLACKMAGIC - V BATTERY MOUNTS", 1],
+            [39, "LENS - CANON 75-200MM", 1],
+            [40, "LENS - XEEN", 1],
+            [41, "SONY - PXW-Z190", 1],
+            [42, "SONY - CHARGER", 1],
+            [43, "SONY - BATTERY", 1],
+            [44, "SONY - PXW-Z150", 1],
+            [45, "SONY - BATTERY CHARGER", 1],
+            [46, "SONY - CAMERA CHARGER", 1],
+            [47, "SONY - Z150 BATTERY", 1],
+            [48, "SONY - Z150 BATTERIES", 1],
+            [49, "SONY - CHARGER", 1],
+            [50, "JVC - 4K CAM", 1],
+            [51, "JVC - CHARGER", 1],
+            [52, "JVC - BATTERIES", 1],
+            [53, "SD CARDS - SAMSUNG", 1],
+            [54, "SD CARDS - SANDISK", 1],
+            [55, "WEIGHTS", 1]
           ]
         },
         {
-          name: "GALLERY / SWITCHING",
+          section: "GALLERY / SWITCHING",
           items: [
-            { id: 56, name: "VIDEO MIXER - BLACKMAGIC ATEM" },
-            { id: 57, name: "VIDEO MIXER - BLACKMAGIC SWITCHER" },
-            { id: 58, name: "VIDEO MIXER - FEELWORLD" },
-            { id: 59, name: "VIDEO MIXER - AX MATRIX+ADAPTER+USB" },
-            { id: 60, name: "CONVERTERS - MICRO MINI" },
-            { id: 61, name: "CONVERTERS - AV MATRIX" },
-            { id: 62, name: "STREAMING MACHINE - LEGION LAPTOP+CHARGER" }
+            [56, "VIDEO MIXER - BLACKMAGIC ATEM", 1],
+            [57, "VIDEO MIXER - BLACKMAGIC SWITCHER", 1],
+            [58, "VIDEO MIXER - FEELWORLD", 1],
+            [59, "VIDEO MIXER - AX MATRIX+ADAPTER+USB", 1],
+            [60, "CONVERTERS - MICRO MINI", 1],
+            [61, "CONVERTERS - AV MATRIX", 1],
+            [62, "STREAMING MACHINE - LEGION LAPTOP+CHARGER", 1]
           ]
         },
         {
-          name: "OTHER EQUIPMENT",
+          section: "OTHER EQUIPMENT",
           items: [
-            { id: 63, name: "WIRELESS TRANSMITTER - DJI" },
-            { id: 64, name: "WIRELESS TRANSMITTER - HOLLYLAND" },
-            { id: 65, name: "WIRELESS TRANSMITTER - BATTERIES" },
-            { id: 66, name: "TRIPODS" },
-            { id: 67, name: "LIGHTS - GVM-1000D" },
-            { id: 68, name: "LIGHTS - ADAPTERS" },
-            { id: 69, name: "LIGHTS - CAM TV SPOTLIGHT" },
-            { id: 70, name: "LIGHTS - TRIPODS" },
-            { id: 71, name: "DRONE SET - PARROT" },
-            { id: 72, name: "TOP LIGHT" },
-            { id: 73, name: "ROUTER - TCL" }
+            [63, "WIRELESS TRANSMITTER - DJI", 1],
+            [64, "WIRELESS TRANSMITTER - HOLLYLAND", 1],
+            [65, "WIRELESS TRANSMITTER - BATTERIES", 1],
+            [66, "TRIPODS", 1],
+            [67, "LIGHTS - GVM-1000D", 1],
+            [68, "LIGHTS - ADAPTERS", 1],
+            [69, "LIGHTS - CAM TV SPOTLIGHT", 1],
+            [70, "LIGHTS - TRIPODS", 1],
+            [71, "DRONE SET - PARROT", 1],
+            [72, "TOP LIGHT", 1],
+            [73, "ROUTER - TCL", 1]
           ]
         }
       ];
 
-      const CONDITION_OPTIONS = ["", "Working well", "Good", "Minor wear", "Faulty / Needs repair", "Damaged", "Missing"];
+      const CHURCH_EQUIPMENT_ITEMS = [
+        [1, "BLACKMAGIC CAMERA", 1],
+        [2, "BLACKMAGIC BATTERY", 1],
+        [3, "BLACKMAGIC CHARGER", 1],
+        [4, "CF CARD", 1],
+        [5, "SONY Z150 CAMERA", 1],
+        [6, "SONY Z190 BATTERIES", 2],
+        [7, "SONY CHARGER", 1],
+        [8, "JVC CAMERA", 1],
+        [9, "JVC CAMERA CHARGER", 1],
+        [10, "CAMERA TRIPODS", 3],
+        [11, "SAMSUNG SD CARD 250GB", 1],
+        [12, "SANDISK SD CARD 250GB (BLACK)", 1]
+      ];
 
-      // Tab-specific form schemas so each tab captures its own tailored data
       const TAB_SCHEMAS = {
         ob: {
           titleLabel: "Event / OB Assignment",
-          titlePlaceholder: "e.g. Daily outside broadcast",
+          titlePlaceholder: "e.g. Coastal Crusade OB",
           fields: [
-            { key: "location", label: "Location of production", type: "text", placeholder: "e.g. Bamburi Stadium" },
+            { key: "location", label: "Location / Venue", type: "text", placeholder: "e.g. Bamburi Stadium" },
             { key: "leadTech", label: "Lead Technician", type: "text", placeholder: "e.g. Huxley" },
             { key: "kitList", label: "OB Kit / Cameras Used", type: "text", placeholder: "e.g. 3x Cameras, ATEM, Audio Mixer" }
           ]
         },
-        church: {
-          titleLabel: "Service day / programme",
-          titlePlaceholder: "e.g. Sunday services",
-          fields: [
-            { key: "serviceType", label: "Logged out at service", type: "select", options: SERV },
-            { key: "director", label: "Director / Producer", type: "text", placeholder: "e.g. Simon" },
-            { key: "crew", label: "Crew on Duty", type: "text", placeholder: "e.g. Cam 1, Cam 2, Sound, Graphics" }
-          ]
-        },
-        equipment: {
-          titleLabel: "Equipment Item(s)",
-          titlePlaceholder: "e.g. Sony PXW-Z190 + Tripod",
-          fields: [
-            { key: "passNumber", label: "Gate Pass #", type: "text", placeholder: "e.g. GP-2026-014" },
-            { key: "serialNumber", label: "Serial / Asset Tag", type: "text", placeholder: "e.g. SN-994821" },
-            { key: "destination", label: "Destination / Event", type: "text", placeholder: "e.g. Outside Shoot — Nyali" },
-            { key: "approvedBy", label: "Approved / Cleared By", type: "text", placeholder: "e.g. HOD / Security" }
-          ]
-        },
         editorial: {
-          titleLabel: "Machine / workstation",
+          titleLabel: "Edit Suite",
           titlePlaceholder: "e.g. Edit 1",
           fields: [
-            { key: "machine", label: "Workstation", type: "select", options: EDM },
-            { key: "project", label: "Project / task", type: "text", placeholder: "e.g. Sunday Sermon Edit" },
-            { key: "storageDrive", label: "Files exported / storage used", type: "text", placeholder: "e.g. NAS / Drive B" }
+            { key: "project", label: "Project / Program", type: "text", placeholder: "e.g. Sunday Sermon Edit" },
+            { key: "storageDrive", label: "Storage / Drive Used", type: "text", placeholder: "e.g. NAS / Drive B" }
           ]
         },
         transmission: {
-          titleLabel: "Machine / equipment",
-          titlePlaceholder: "e.g. Playout PC",
+          titleLabel: "Program / Stream Title",
+          titlePlaceholder: "e.g. Live Broadcast — Sunday Service",
           fields: [
-            { key: "machine", label: "Transmission Equipment", type: "select", options: TXM },
-            { key: "ttype", label: "Transmission type", type: "select", options: ["Live", "Recorded", "Rebroadcast", "Test"] },
+            { key: "platform", label: "Platform / Channel", type: "select", options: ["TV Broadcast", "YouTube Live", "Facebook Live", "Multi-Stream", "Backup Stream"] },
             { key: "signalQuality", label: "Signal / Bitrate Quality", type: "text", placeholder: "e.g. 1080p 6000kbps / Stable" },
-            { key: "reportedTo", label: "Reported to", type: "text", placeholder: "e.g. Supervisor" }
+            { key: "dropsCount", label: "Stream Drops / Outages", type: "text", placeholder: "e.g. 0 drops" }
           ]
         },
         issues: {
-          titleLabel: "Challenge / fault description",
+          titleLabel: "Challenge / Fault Title",
           titlePlaceholder: "e.g. HDMI Cable Fault on Cam 2",
           fields: [
-            { key: "dept", label: "Department", type: "select", options: DEPT },
+            { key: "category", label: "Category", type: "select", options: ["Camera / Video", "Audio", "Network / Stream", "Power", "Editing PC", "Other"] },
             { key: "severity", label: "Severity", type: "select", options: ["Low", "Medium", "High", "Critical"] },
-            { key: "assignedTo", label: "Reported to", type: "text", placeholder: "e.g. Tech Team" }
+            { key: "assignedTo", label: "Assigned To", type: "text", placeholder: "e.g. Tech Team" }
           ]
         }
       };
 
-      function getCategoriesForTab(tabId) {
-        if (tabId === "ob") return OB_INVENTORY_CATEGORIES;
-        if (tabId === "church") return CHURCH_INVENTORY_CATEGORIES;
-        return INVENTORY_CATEGORIES;
-      }
-
-      function isPassTab(tabId) {
-        return tabId === "equipment" || tabId === "church";
-      }
-
       let activeTab = "editorial";
       let lastSyncMessage = "Sync endpoint configured";
       let data = createEmptyData();
+      let pendingAuditEvents = [];
 
       function createEmptyData() {
         return { ob: [], church: [], equipment: [], editorial: [], transmission: [], issues: [] };
@@ -626,12 +576,60 @@
         return (document.getElementById("userNameInput").value || localStorage.getItem(STORAGE_USER_KEY) || "").trim() || "Unknown";
       }
 
+      function normalizeName(s) {
+        return String(s || "").trim().toLowerCase();
+      }
+
+      function isAdminUnlocked() {
+        return sessionStorage.getItem(STORAGE_ADMIN_UNLOCKED_KEY) === "1";
+      }
+
+      function getAdminPin() {
+        return localStorage.getItem(STORAGE_ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
+      }
+
+      function updateAdminButton() {
+        const btn = document.getElementById("adminToggleBtn");
+        if (!btn) return;
+        if (isAdminUnlocked()) {
+          btn.textContent = "Admin: Unlocked";
+          btn.className = "text-xs sm:text-sm font-semibold bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/60 rounded-lg px-3 py-1.5 transition text-emerald-100";
+        } else {
+          btn.textContent = "Admin: Locked";
+          btn.className = "text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition";
+        }
+      }
+
+      function openAdminModal() {
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("newAdminPinInput").value = "";
+        document.getElementById("adminModal").classList.remove("hidden");
+        document.getElementById("adminPinInput").focus();
+      }
+
+      function closeAdminModal() {
+        document.getElementById("adminModal").classList.add("hidden");
+      }
+
+      function recordAudit(action, tab, recordId, summary, reason) {
+        pendingAuditEvents.push({
+          timestamp: new Date().toISOString(),
+          actor: getUserName(),
+          role: isAdminUnlocked() ? "ADMIN" : "OPERATOR",
+          action,
+          tab,
+          recordId: recordId || "",
+          summary: summary || "",
+          reason: reason || ""
+        });
+      }
+
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+        el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
       }
 
       function loadLocalData() {
@@ -668,7 +666,9 @@
               map[r.id] = Object.assign({}, prev, r);
             }
           });
-          out[id] = Object.values(map).sort((x, y) => (y.ts || 0) - (x.ts || 0));
+          out[id] = Object.values(map)
+            .filter((r) => !r.deleted)
+            .sort((x, y) => (y.ts || 0) - (x.ts || 0));
         });
         return out;
       }
@@ -695,9 +695,14 @@
           .replace(/"/g, "&quot;");
       }
 
+      function isPassTab(tabId) {
+        return tabId === "equipment" || tabId === "church";
+      }
+
       function renderStatus() {
         const bar = document.getElementById("syncStatusBar");
-        bar.textContent = `Open access • Sync endpoint configured (local cache active) • ${lastSyncMessage}`;
+        const roleLabel = isAdminUnlocked() ? "Admin unlocked" : "Operator mode";
+        bar.textContent = `${roleLabel} • Sync endpoint configured (local cache active) • ${lastSyncMessage}`;
       }
 
       function renderTabs() {
@@ -720,14 +725,13 @@
 
       function renderKPIs() {
         const selectedDate = document.getElementById("dateFilter").value;
-        const unreturned = []
-          .concat(data.equipment || [], data.ob || [], data.church || [])
-          .filter((r) => r.status === "RUNNING" && !r.endTime).length;
-        const edOnDate = (data.editorial || []).filter((r) => r.date === selectedDate);
+        const eqUnreturned = (data.equipment || []).filter((r) => !r.deleted && (r.status === "RUNNING" || !r.dateReturned)).length;
+        const chUnreturned = (data.church || []).filter((r) => !r.deleted && (r.status === "RUNNING" || !r.dateReturned)).length;
+        const edOnDate = (data.editorial || []).filter((r) => !r.deleted && r.date === selectedDate);
         const totalHours = edOnDate.reduce((sum, r) => sum + calcHours(r.startTime, r.endTime), 0);
-        const openChallenges = (data.issues || []).filter((r) => r.status === "OPEN" || r.status === "RUNNING").length;
+        const openChallenges = (data.issues || []).filter((r) => !r.deleted && (r.status === "OPEN" || r.status === "RUNNING")).length;
 
-        document.getElementById("kpiGatePasses").textContent = String(unreturned);
+        document.getElementById("kpiGatePasses").textContent = String(eqUnreturned + chUnreturned);
         document.getElementById("kpiSessions").textContent = String(edOnDate.length);
         document.getElementById("kpiHours").textContent = totalHours.toFixed(1);
         document.getElementById("kpiChallenges").textContent = String(openChallenges);
@@ -743,7 +747,7 @@
         const container = document.getElementById("editorialSlots");
         container.innerHTML = EDIT_SUITES.map((suite) => {
           const activeRow = (data.editorial || []).find(
-            (r) => r.title === suite && r.status === "RUNNING" && !r.endTime
+            (r) => !r.deleted && r.title === suite && r.status === "RUNNING" && !r.endTime
           );
           if (activeRow) {
             return `
@@ -781,7 +785,7 @@
           btn.addEventListener("click", () => quickLogin(btn.dataset.loginSuite));
         });
         container.querySelectorAll("[data-logout-id]").forEach((btn) => {
-          btn.addEventListener("click", () => quickLogout(btn.dataset.logoutId));
+          btn.addEventListener("click", () => attemptLogout(btn.dataset.logoutId));
         });
       }
 
@@ -789,7 +793,7 @@
         const list = document.getElementById("entriesList");
         const selectedDate = document.getElementById("dateFilter").value;
         const scope = document.getElementById("scopeFilter").value;
-        const rows = (data[activeTab] || []).filter((r) => scope === "all" || r.date === selectedDate);
+        const rows = (data[activeTab] || []).filter((r) => !r.deleted && (scope === "all" || r.date === selectedDate));
 
         if (!rows.length) {
           list.innerHTML = `
@@ -805,6 +809,31 @@
           const badgeClass = isRunning
             ? "bg-amber-500/20 text-amber-400 border-amber-500/30"
             : "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+
+          if (isPassTab(activeTab)) {
+            const issuedCount = (r.items || []).filter((it) => it.issued).length;
+            const returnedCount = (r.items || []).filter((it) => it.returned).length;
+            return `
+              <div class="bg-[#111827] border border-gray-800 rounded-xl p-4 flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-base font-semibold text-white">${escapeHtml(r.serialNo || "Gate Pass")} — ${escapeHtml(r.issuedTo || r.purpose || "Equipment")}</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">
+                      Issued ${escapeHtml(r.date)} | Issued by ${escapeHtml(r.issuedBy || "—")} | ${issuedCount} issued, ${returnedCount} returned
+                    </p>
+                  </div>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeClass}">${escapeHtml(r.status || "RUNNING")}</span>
+                </div>
+                ${r.serviceDay && r.serviceDay !== "-" ? `<div class="text-xs text-gray-300"><span class="font-semibold">Service:</span> ${escapeHtml(r.serviceDay)}</div>` : ""}
+                ${r.purpose ? `<div class="text-xs text-gray-300"><span class="font-semibold">Purpose:</span> ${escapeHtml(r.purpose)}</div>` : ""}
+                ${r.details ? `<div class="text-xs text-gray-400">${escapeHtml(r.details)}</div>` : ""}
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" data-edit-gp="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Open / Edit pass</button>
+                </div>
+              </div>
+            `;
+          }
+
           return `
             <div class="bg-[#111827] border border-gray-800 rounded-xl p-4 flex flex-col gap-2">
               <div class="flex items-start justify-between gap-2">
@@ -814,16 +843,13 @@
                     ${escapeHtml(r.date)} | ${escapeHtml(r.user)} | ${escapeHtml(r.startTime || "—")} - ${escapeHtml(r.endTime || "...")}
                   </p>
                 </div>
-                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeClass}">
-                  ${escapeHtml(r.status)}
-                </span>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeClass}">${escapeHtml(r.status)}</span>
               </div>
               ${r.condition ? `<div class="text-xs text-gray-200"><span class="font-semibold">Condition:</span> ${escapeHtml(r.condition)}</div>` : ""}
               ${(TAB_SCHEMAS[activeTab]?.fields || []).filter((f) => r[f.key]).map((f) => `<div class="text-xs text-gray-300"><span class="font-semibold text-gray-200">${escapeHtml(f.label)}:</span> ${escapeHtml(r[f.key])}</div>`).join("")}
               ${r.notes ? `<div class="text-xs text-gray-400 whitespace-pre-wrap">${escapeHtml(r.notes)}</div>` : ""}
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 ${isRunning && activeTab === "editorial" ? `<button type="button" data-logout-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Log out now</button>` : ""}
-                ${isRunning && activeTab === "equipment" ? `<button type="button" data-return-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Mark returned</button>` : ""}
                 <button type="button" data-edit-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Edit</button>
               </div>
             </div>
@@ -833,112 +859,24 @@
         list.querySelectorAll("[data-edit-row]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const row = (data[activeTab] || []).find((x) => x.id === btn.dataset.editRow);
-            if (row) {
-              if (isPassTab(activeTab)) openGatePassModal(row);
-              else openEntryModal(row);
+            if (!row) return;
+            if (activeTab === "editorial" && row.status === "RUNNING" && normalizeName(row.user) !== normalizeName(getUserName()) && !isAdminUnlocked()) {
+              showToast(`Locked: ${row.user} owns this session. Unlock Admin to override.`);
+              openAdminModal();
+              return;
             }
+            openEntryModal(row);
           });
         });
         list.querySelectorAll("[data-logout-row]").forEach((btn) => {
-          btn.addEventListener("click", () => quickLogout(btn.dataset.logoutRow));
+          btn.addEventListener("click", () => attemptLogout(btn.dataset.logoutRow));
         });
-        list.querySelectorAll("[data-return-row]").forEach((btn) => {
-          btn.addEventListener("click", () => quickLogout(btn.dataset.returnRow));
+        list.querySelectorAll("[data-edit-gp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const row = (data[activeTab] || []).find((x) => x.id === btn.dataset.editGp);
+            if (row) openGatePassModal(row);
+          });
         });
-      }
-
-      function renderGatePassInventory(existingItemsMap = {}, onlyIssued = false) {
-        const container = document.getElementById("gpInventoryList");
-        const categories = getCategoriesForTab(activeTab);
-        const isChurch = activeTab === "church";
-        const isNew = !document.getElementById("gpId").value;
-
-        container.innerHTML = categories.map((cat) => {
-          const cards = cat.items.map((item) => {
-            const saved = existingItemsMap[item.id] || (isChurch && isNew ? { qty: item.qty || "1", issued: true } : {});
-            const hiddenClass = (onlyIssued && !saved.issued) ? "hidden" : "";
-            const condOpts = CONDITION_OPTIONS.map((c) => `<option value="${escapeHtml(c)}" ${(saved.conditionNow || "") === c ? "selected" : ""}>${c || "Condition now"}</option>`).join("");
-            const retOpts = CONDITION_OPTIONS.map((c) => `<option value="${escapeHtml(c)}" ${(saved.conditionReturn || "") === c ? "selected" : ""}>${c || "Condition on retu"}</option>`).join("");
-            return `
-              <div data-gp-item-card="${item.id}" class="bg-[#0b0f17] border border-gray-800 rounded-xl p-3 space-y-2 ${hiddenClass}">
-                <div class="text-xs font-semibold text-white">${item.id}. ${escapeHtml(item.name)}</div>
-                <div class="grid grid-cols-12 gap-2 items-center">
-                  <input data-gp-qty="${item.id}" type="number" min="0" value="${escapeHtml(saved.qty || "")}" placeholder="Qty" class="col-span-2 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-white" />
-                  <select data-gp-cond="${item.id}" class="col-span-6 sm:col-span-7 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-white">${condOpts}</select>
-                  <div class="col-span-4 sm:col-span-3 flex items-center justify-end gap-2 text-xs text-gray-300">
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input data-gp-issued="${item.id}" type="checkbox" ${saved.issued ? "checked" : ""} class="rounded bg-[#111827] border-gray-600 text-blue-500" />
-                      <span>Issued</span>
-                    </label>
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input data-gp-returned="${item.id}" type="checkbox" ${saved.returned ? "checked" : ""} class="rounded bg-[#111827] border-gray-600 text-emerald-500" />
-                      <span>Returned</span>
-                    </label>
-                  </div>
-                </div>
-                <input data-gp-rem-issue="${item.id}" type="text" value="${escapeHtml(saved.remarksIssue || "")}" placeholder="Remarks on issue" class="w-full bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-                <div class="grid grid-cols-12 gap-2">
-                  <select data-gp-cond-ret="${item.id}" class="col-span-4 sm:col-span-3 bg-[#111827] border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-white">${retOpts}</select>
-                  <input data-gp-rem-ret="${item.id}" type="text" value="${escapeHtml(saved.remarksReturn || "")}" placeholder="Remarks on return" class="col-span-8 sm:col-span-9 bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-                </div>
-              </div>
-            `;
-          }).join("");
-          return `
-            <div class="space-y-2">
-              <h4 class="text-xs font-bold tracking-wider text-blue-400 uppercase border-b border-gray-800 pb-1">${escapeHtml(cat.name)}</h4>
-              <div class="space-y-2">${cards}</div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function openGatePassModal(existing = null) {
-        const isChurch = activeTab === "church";
-        const titleMap = {
-          ob: "Daily outside broadcasting equipment gate pass",
-          church: "Church services equipment log",
-          equipment: "Equipment gate pass (JCCTV inventory)"
-        };
-        const baseTitle = titleMap[activeTab] || "Equipment gate pass";
-        document.getElementById("gpModalTitle").textContent = existing ? `Edit ${baseTitle}` : `New ${baseTitle}`;
-        document.getElementById("gpId").value = existing ? existing.id : "";
-        document.getElementById("gpDateIssued").value = existing ? existing.date : (document.getElementById("dateFilter").value || todayISO());
-        document.getElementById("gpSerialNo").value = existing ? (existing.passNumber || "") : "";
-        document.getElementById("gpPurposeWrap").classList.toggle("hidden", isChurch);
-        document.getElementById("gpChurchTopFields").classList.toggle("hidden", !isChurch);
-        document.getElementById("gpChurchReturnField").classList.toggle("hidden", !isChurch);
-        document.getElementById("gpPurpose").value = existing ? (existing.destination || "") : (activeTab === "ob" ? "Daily outside broadcast" : "");
-
-        if (isChurch) {
-          const servOpts = `<option value="">-</option>` + SERV.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-          const dayEl = document.getElementById("gpServiceDay");
-          const outEl = document.getElementById("gpLoggedOutService");
-          const inEl = document.getElementById("gpLoggedInService");
-          dayEl.innerHTML = servOpts;
-          outEl.innerHTML = servOpts;
-          inEl.innerHTML = servOpts;
-          dayEl.value = existing ? (existing.serviceDay || existing.destination || "") : "";
-          outEl.value = existing ? (existing.loggedOutService || "") : "";
-          inEl.value = existing ? (existing.loggedInService || "") : "";
-        }
-
-        document.getElementById("gpIssuedBy").value = existing ? (existing.issuedBy || "") : (getUserName() === "Unknown" ? "" : getUserName());
-        document.getElementById("gpIssuedTo").value = existing ? (existing.user || "") : "";
-        document.getElementById("gpSecurityOfficer").value = existing ? (existing.securityOfficer || "") : "";
-        document.getElementById("gpOtherItems").value = existing ? (existing.otherItems || "") : "";
-        document.getElementById("gpReturnedBy").value = existing ? (existing.returnedBy || "") : "";
-        document.getElementById("gpDateReturned").value = existing ? (existing.dateReturned || "") : "";
-        document.getElementById("gpSecurityReturn").value = existing ? (existing.securityReturn || "") : "";
-        document.getElementById("gpDetails").value = existing ? (existing.notes || "") : "";
-        document.getElementById("gpShowOnlyIssued").checked = false;
-        document.getElementById("deleteGpBtn").classList.toggle("hidden", !existing);
-        renderGatePassInventory(existing?.items || {}, false);
-        document.getElementById("gatePassModal").classList.remove("hidden");
-      }
-
-      function closeGatePassModal() {
-        document.getElementById("gatePassModal").classList.add("hidden");
       }
 
       function renderAll() {
@@ -947,6 +885,7 @@
         renderEditorialBoard();
         renderEntries();
         renderStatus();
+        updateAdminButton();
       }
 
       function quickLogin(suite) {
@@ -969,22 +908,34 @@
           ts: Date.now()
         };
         data.editorial.unshift(entry);
+        recordAudit("LOGIN", "editorial", entry.id, `${suite} logged in by ${user}`, "");
         saveLocalData();
         renderAll();
         pushSync();
         showToast(`${suite} logged in for ${user}`);
       }
 
-      function quickLogout(id) {
-        const row = (data[activeTab] || []).find((x) => x.id === id);
+      function attemptLogout(id) {
+        const row = (data.editorial || []).find((x) => x.id === id);
         if (!row) return;
+        const actor = getUserName();
+        const isOwner = normalizeName(row.user) === normalizeName(actor);
+        if (!isOwner && !isAdminUnlocked()) {
+          showToast(`Only ${row.user} or an unlocked Admin can log out of ${row.title}.`);
+          openAdminModal();
+          return;
+        }
+        const reason = !isOwner ? "Admin supervisor override logout" : "";
         row.endTime = nowTimeHHMM();
         row.status = "COMPLETED";
+        row.loggedOutBy = actor;
+        if (reason) row.overrideReason = reason;
         row.ts = Date.now();
+        recordAudit(isOwner ? "LOGOUT" : "OVERRIDE_LOGOUT", "editorial", row.id, `${row.title} logged out`, reason);
         saveLocalData();
         renderAll();
         pushSync();
-        showToast(`${row.title} marked completed`);
+        showToast(`${row.title} logged out`);
       }
 
       function openEntryModal(existing = null) {
@@ -1002,7 +953,6 @@
         document.getElementById("entryCondition").value = existing ? (existing.condition || "") : "Working well";
         document.getElementById("entryNotes").value = existing ? (existing.notes || "") : "";
 
-        // Render tab-specific dynamic fields
         const dyn = document.getElementById("dynamicFields");
         dyn.innerHTML = schema.fields.map((f) => {
           const val = existing && existing[f.key] ? existing[f.key] : "";
@@ -1021,58 +971,170 @@
         document.getElementById("entryModal").classList.add("hidden");
       }
 
+      function buildGatePassItemsHtml(existingItems, isChurch) {
+        const map = {};
+        (existingItems || []).forEach((it) => { map[it.num] = it; });
+
+        const sections = isChurch
+          ? [{ section: "CHURCH SERVICES EQUIPMENT", items: CHURCH_EQUIPMENT_ITEMS }]
+          : INVENTORY_SECTIONS;
+
+        return sections.map((sec) => {
+          const rowsHtml = sec.items.map(([num, name, defaultQty]) => {
+            const saved = map[num] || {};
+            const qty = saved.qty != null ? saved.qty : defaultQty;
+            const condNow = saved.condNow || "Condition now";
+            const issued = isChurch ? (saved.issued !== undefined ? saved.issued : true) : Boolean(saved.issued);
+            const returned = Boolean(saved.returned);
+            const remarksIssue = saved.remarksIssue || "";
+            const condReturn = saved.condReturn || "Condition on return";
+            const remarksReturn = saved.remarksReturn || "";
+
+            return `
+              <div class="gp-item bg-[#0b0f17] border border-gray-800 rounded-xl p-3 space-y-2" data-num="${num}" data-name="${escapeHtml(name)}" data-issued="${issued ? "1" : "0"}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-semibold text-white">${num}. ${escapeHtml(name)}</div>
+                  <div class="flex items-center gap-3 text-xs text-gray-300">
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="checkbox" class="gp-issued" ${issued ? "checked" : ""} /> Issued
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="checkbox" class="gp-returned" ${returned ? "checked" : ""} /> Returned
+                    </label>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="number" min="0" value="${qty}" class="gp-qty bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Qty" />
+                  <select class="gp-cond-now bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option ${condNow === "Condition now" ? "selected" : ""}>Condition now</option>
+                    <option ${condNow === "Good" ? "selected" : ""}>Good</option>
+                    <option ${condNow === "Fair" ? "selected" : ""}>Fair</option>
+                    <option ${condNow === "Faulty" ? "selected" : ""}>Faulty</option>
+                  </select>
+                </div>
+                <input type="text" value="${escapeHtml(remarksIssue)}" class="gp-remarks-issue w-full bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Remarks on issue" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select class="gp-cond-return bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option ${condReturn === "Condition on return" ? "selected" : ""}>Condition on return</option>
+                    <option ${condReturn === "Good" ? "selected" : ""}>Good</option>
+                    <option ${condReturn === "Fair" ? "selected" : ""}>Fair</option>
+                    <option ${condReturn === "Faulty" ? "selected" : ""}>Faulty</option>
+                  </select>
+                  <input type="text" value="${escapeHtml(remarksReturn)}" class="gp-remarks-return bg-[#111827] border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Remarks on return" />
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="space-y-2">
+              <div class="text-xs font-bold tracking-wider uppercase text-blue-300 border-b border-gray-800 pb-1">${escapeHtml(sec.section)}</div>
+              <div class="space-y-2">${rowsHtml}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function openGatePassModal(existing = null) {
+        const isChurch = activeTab === "church";
+        document.getElementById("gatePassModalTitle").textContent = isChurch
+          ? "New Church services equipment log"
+          : "New Equipment gate pass (JCCTV inventory)";
+        document.getElementById("gpChurchFields").classList.toggle("hidden", !isChurch);
+        document.getElementById("gpPurposeRow").classList.toggle("hidden", isChurch);
+
+        document.getElementById("gpId").value = existing ? existing.id : "";
+        document.getElementById("gpDateIssued").value = existing ? existing.date : (document.getElementById("dateFilter").value || todayISO());
+        document.getElementById("gpSerialNo").value = existing ? (existing.serialNo || "") : "";
+        document.getElementById("gpServiceDay").value = existing ? (existing.serviceDay || "-") : "-";
+        document.getElementById("gpLoggedOutService").value = existing ? (existing.loggedOutService || "-") : "-";
+        document.getElementById("gpLoggedInService").value = existing ? (existing.loggedInService || "-") : "-";
+        document.getElementById("gpPurpose").value = existing ? (existing.purpose || "") : "";
+        document.getElementById("gpIssuedBy").value = existing ? (existing.issuedBy || getUserName()) : getUserName();
+        document.getElementById("gpIssuedTo").value = existing ? (existing.issuedTo || "") : "";
+        document.getElementById("gpSecurityName").value = existing ? (existing.securityName || "") : "";
+        document.getElementById("gpOtherItems").value = existing ? (existing.otherItems || "") : "";
+        document.getElementById("gpReturnedBy").value = existing ? (existing.returnedBy || "") : "";
+        document.getElementById("gpDateReturned").value = existing ? (existing.dateReturned || "") : "";
+        document.getElementById("gpSecurityReturn").value = existing ? (existing.securityReturn || "") : "";
+        document.getElementById("gpDetails").value = existing ? (existing.details || "") : "";
+
+        const toggle = document.getElementById("gpOnlyIssuedToggle");
+        toggle.checked = false;
+        document.getElementById("gpItemsContainer").innerHTML = buildGatePassItemsHtml(existing?.items, isChurch);
+
+        const applyFilter = () => {
+          document.querySelectorAll("#gpItemsContainer .gp-item").forEach((card) => {
+            const isIssued = card.querySelector(".gp-issued").checked;
+            card.classList.toggle("hidden", toggle.checked && !isIssued);
+          });
+        };
+        toggle.onchange = applyFilter;
+        document.querySelectorAll("#gpItemsContainer .gp-issued").forEach((cb) => {
+          cb.addEventListener("change", applyFilter);
+        });
+
+        document.getElementById("deleteGpBtn").classList.toggle("hidden", !existing);
+        document.getElementById("gatePassModal").classList.remove("hidden");
+      }
+
+      function closeGatePassModal() {
+        document.getElementById("gatePassModal").classList.add("hidden");
+      }
+
       async function pullSync() {
         const url = getSyncUrl();
+        if (!url) return;
         try {
-          const res = await fetch(`${url}?t=${Date.now()}`, { method: "GET", redirect: "follow" });
+          const res = await fetch(`${url}?t=${Date.now()}`, { method: "GET", cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          const parsed = text ? JSON.parse(text) : {};
-          const hasRows = TABS.some((t) => Array.isArray(parsed[t.id]) && parsed[t.id].length > 0);
-          if (hasRows) {
-            data = mergeDatasets(data, parsed);
+          const remote = await res.json();
+          if (remote && typeof remote === "object") {
+            data = mergeDatasets(data, remote);
             saveLocalData();
-            lastSyncMessage = `Synced from Google Sheet (${nowTimeHHMM()})`;
-          } else {
-            lastSyncMessage = "Sync endpoint configured (no remote rows yet)";
+            renderAll();
+            const totalRows = TABS.reduce((acc, t) => acc + (data[t.id]?.length || 0), 0);
+            lastSyncMessage = totalRows ? `Synced (${totalRows} rows)` : "Sync endpoint configured (no remote rows yet)";
+            renderStatus();
           }
         } catch (err) {
-          lastSyncMessage = `Sync failed (${err.message}, saved locally)`;
+          lastSyncMessage = `Sync pull warning (${err.message})`;
+          renderStatus();
         }
-        renderAll();
       }
 
       async function pushSync() {
         const url = getSyncUrl();
-        const body = JSON.stringify({ updatedAt: new Date().toISOString(), data });
+        if (!url) return;
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          data,
+          auditEvents: pendingAuditEvents.splice(0, pendingAuditEvents.length)
+        };
         try {
-          const res = await fetch(url, {
+          await fetch(url, {
             method: "POST",
-            redirect: "follow",
+            mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body
+            body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          lastSyncMessage = `Saved to Google Sheet (${nowTimeHHMM()})`;
+          lastSyncMessage = "Synced to Google Sheets";
+          renderStatus();
         } catch (err) {
           lastSyncMessage = `Sync failed (${err.message}, saved locally)`;
+          renderStatus();
         }
-        renderStatus();
       }
 
       function downloadCSV() {
         const rows = data[activeTab] || [];
-        if (!rows.length) {
-          showToast("No entries to export on this tab.");
-          return;
-        }
-        const extraKeys = (TAB_SCHEMAS[activeTab]?.fields || []).map((f) => f.key);
-        const headers = ["id", "date", "user", "title", "startTime", "endTime", "status", "condition", ...extraKeys, "notes"];
-        const csvLines = [headers.join(",")];
+        const headers = ["id", "date", "user", "title", "status", "condition", "notes"];
+        const lines = [headers.join(",")];
         rows.forEach((r) => {
-          csvLines.push(headers.map((h) => `"${String(r[h] == null ? "" : r[h]).replace(/"/g, '""')}"`).join(","));
+          const vals = headers.map((h) => `"${String(r[h] || "").replace(/"/g, '""')}"`);
+          lines.push(vals.join(","));
         });
-        const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `jcctv_${activeTab}_${todayISO()}.csv`;
@@ -1080,118 +1142,68 @@
       }
 
       function init() {
+        const dateFilter = document.getElementById("dateFilter");
+        dateFilter.value = todayISO();
+
         const userInput = document.getElementById("userNameInput");
         userInput.value = localStorage.getItem(STORAGE_USER_KEY) || "";
         userInput.addEventListener("input", () => {
           localStorage.setItem(STORAGE_USER_KEY, userInput.value.trim());
         });
 
-        document.getElementById("dateFilter").value = todayISO();
-        document.getElementById("dateFilter").addEventListener("change", renderAll);
+        document.getElementById("adminToggleBtn").addEventListener("click", openAdminModal);
+        document.getElementById("closeAdminModal").addEventListener("click", closeAdminModal);
+        document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+          const entered = document.getElementById("adminPinInput").value.trim();
+          if (entered === getAdminPin()) {
+            sessionStorage.setItem(STORAGE_ADMIN_UNLOCKED_KEY, "1");
+            recordAudit("ADMIN_UNLOCK", "system", "", "Admin mode unlocked", "");
+            closeAdminModal();
+            renderAll();
+            pushSync();
+            showToast("Admin mode unlocked");
+          } else {
+            showToast("Incorrect Admin PIN");
+          }
+        });
+        document.getElementById("lockAdminBtn").addEventListener("click", () => {
+          sessionStorage.removeItem(STORAGE_ADMIN_UNLOCKED_KEY);
+          closeAdminModal();
+          renderAll();
+          showToast("Admin mode locked");
+        });
+        document.getElementById("saveNewAdminPinBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked()) {
+            showToast("Unlock Admin mode first to change the PIN.");
+            return;
+          }
+          const nextPin = document.getElementById("newAdminPinInput").value.trim();
+          if (nextPin.length < 4) {
+            showToast("PIN must be at least 4 characters.");
+            return;
+          }
+          localStorage.setItem(STORAGE_ADMIN_PIN_KEY, nextPin);
+          document.getElementById("newAdminPinInput").value = "";
+          showToast("Admin PIN updated");
+        });
+
+        document.getElementById("shareLinkBtn").addEventListener("click", () => {
+          const temp = document.createElement("textarea");
+          temp.value = window.location.href;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+          showToast("Link copied to clipboard");
+        });
+
+        dateFilter.addEventListener("change", renderAll);
         document.getElementById("scopeFilter").addEventListener("change", renderAll);
+        document.getElementById("downloadCsvBtn").addEventListener("click", downloadCSV);
+
         document.getElementById("newEntryBtn").addEventListener("click", () => {
           if (isPassTab(activeTab)) openGatePassModal(null);
           else openEntryModal(null);
-        });
-        document.getElementById("downloadCsvBtn").addEventListener("click", downloadCSV);
-
-        // Gate Pass Modal listeners
-        document.getElementById("closeGpModal").addEventListener("click", closeGatePassModal);
-        document.getElementById("cancelGpBtn").addEventListener("click", closeGatePassModal);
-        document.getElementById("gpShowOnlyIssued").addEventListener("change", (e) => {
-          const onlyIssued = e.target.checked;
-          document.querySelectorAll("[data-gp-item-card]").forEach((card) => {
-            const id = card.dataset.gpItemCard;
-            const isIssued = document.querySelector(`[data-gp-issued="${id}"]`)?.checked;
-            card.classList.toggle("hidden", onlyIssued && !isIssued);
-          });
-        });
-        document.getElementById("gpTickAllReturnedBtn").addEventListener("click", () => {
-          let count = 0;
-          document.querySelectorAll("[data-gp-issued]").forEach((cb) => {
-            if (cb.checked) {
-              const id = cb.dataset.gpIssued;
-              const retCb = document.querySelector(`[data-gp-returned="${id}"]`);
-              if (retCb && !retCb.checked) {
-                retCb.checked = true;
-                count++;
-              }
-            }
-          });
-          showToast(count ? `Marked ${count} issued item(s) as returned` : "No issued items left to return");
-        });
-        document.getElementById("gatePassForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const id = document.getElementById("gpId").value || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-          const items = {};
-          let issuedCount = 0;
-          let returnedCount = 0;
-          const categories = getCategoriesForTab(activeTab);
-          categories.forEach((cat) => {
-            cat.items.forEach((item) => {
-              const issued = !!document.querySelector(`[data-gp-issued="${item.id}"]`)?.checked;
-              const returned = !!document.querySelector(`[data-gp-returned="${item.id}"]`)?.checked;
-              const qty = (document.querySelector(`[data-gp-qty="${item.id}"]`)?.value || "").trim();
-              const conditionNow = document.querySelector(`[data-gp-cond="${item.id}"]`)?.value || "";
-              const remarksIssue = (document.querySelector(`[data-gp-rem-issue="${item.id}"]`)?.value || "").trim();
-              const conditionReturn = document.querySelector(`[data-gp-cond-ret="${item.id}"]`)?.value || "";
-              const remarksReturn = (document.querySelector(`[data-gp-rem-ret="${item.id}"]`)?.value || "").trim();
-              if (issued || returned || qty || conditionNow || remarksIssue || conditionReturn || remarksReturn) {
-                items[item.id] = { name: item.name, qty, conditionNow, issued, returned, remarksIssue, conditionReturn, remarksReturn };
-              }
-              if (issued) issuedCount++;
-              if (issued && returned) returnedCount++;
-            });
-          });
-          const allReturned = issuedCount > 0 && returnedCount === issuedCount;
-          const serial = document.getElementById("gpSerialNo").value.trim();
-          const isChurch = activeTab === "church";
-          const serviceDay = isChurch ? document.getElementById("gpServiceDay").value.trim() : "";
-          const loggedOutService = isChurch ? document.getElementById("gpLoggedOutService").value.trim() : "";
-          const loggedInService = isChurch ? document.getElementById("gpLoggedInService").value.trim() : "";
-          const purpose = isChurch ? serviceDay : document.getElementById("gpPurpose").value.trim();
-          const entry = {
-            id,
-            date: document.getElementById("gpDateIssued").value,
-            user: document.getElementById("gpIssuedTo").value.trim(),
-            title: `${serial ? `[${serial}] ` : ""}${purpose || (isChurch ? "Church services equipment log" : "Equipment Gate Pass")} (${returnedCount}/${issuedCount} returned)`,
-            passNumber: serial,
-            destination: purpose,
-            serviceDay,
-            loggedOutService,
-            loggedInService,
-            issuedBy: document.getElementById("gpIssuedBy").value.trim(),
-            securityOfficer: document.getElementById("gpSecurityOfficer").value.trim(),
-            otherItems: document.getElementById("gpOtherItems").value.trim(),
-            returnedBy: document.getElementById("gpReturnedBy").value.trim(),
-            dateReturned: document.getElementById("gpDateReturned").value,
-            securityReturn: document.getElementById("gpSecurityReturn").value.trim(),
-            notes: document.getElementById("gpDetails").value.trim(),
-            startTime: nowTimeHHMM(),
-            endTime: allReturned ? nowTimeHHMM() : "",
-            status: allReturned ? "COMPLETED" : "RUNNING",
-            items,
-            ts: Date.now()
-          };
-          const arr = data[activeTab];
-          const idx = arr.findIndex((r) => r.id === id);
-          if (idx >= 0) arr[idx] = entry;
-          else arr.unshift(entry);
-          saveLocalData();
-          closeGatePassModal();
-          renderAll();
-          pushSync();
-          showToast("Gate pass saved & synced!");
-        });
-        document.getElementById("deleteGpBtn").addEventListener("click", () => {
-          const id = document.getElementById("gpId").value;
-          if (!id) return;
-          data[activeTab] = data[activeTab].filter((r) => r.id !== id);
-          saveLocalData();
-          closeGatePassModal();
-          renderAll();
-          pushSync();
-          showToast("Gate pass deleted");
         });
 
         document.getElementById("closeEntryModal").addEventListener("click", closeEntryModal);
@@ -1199,11 +1211,18 @@
 
         document.getElementById("entryForm").addEventListener("submit", (e) => {
           e.preventDefault();
-          const id = document.getElementById("entryId").value || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-          const entry = {
-            id,
+          const existingId = document.getElementById("entryId").value;
+          const existing = existingId ? (data[activeTab] || []).find((x) => x.id === existingId) : null;
+          if (existing && activeTab === "editorial" && existing.status === "RUNNING" && normalizeName(existing.user) !== normalizeName(getUserName()) && !isAdminUnlocked()) {
+            showToast("Unlock Admin mode to edit another operator's active session.");
+            openAdminModal();
+            return;
+          }
+
+          const record = {
+            id: existingId || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             date: document.getElementById("entryDate").value,
-            user: document.getElementById("entryUser").value.trim(),
+            user: document.getElementById("entryUser").value.trim() || getUserName(),
             title: document.getElementById("entryTitle").value.trim(),
             startTime: document.getElementById("entryStartTime").value,
             endTime: document.getElementById("entryEndTime").value,
@@ -1212,25 +1231,38 @@
             notes: document.getElementById("entryNotes").value.trim(),
             ts: Date.now()
           };
-          // Save tab-specific dynamic fields into the entry
           document.querySelectorAll("#dynamicFields [data-dyn-key]").forEach((el) => {
-            entry[el.dataset.dynKey] = el.value.trim();
+            record[el.dataset.dynKey] = el.value.trim();
           });
-          const arr = data[activeTab];
-          const idx = arr.findIndex((r) => r.id === id);
-          if (idx >= 0) arr[idx] = entry;
-          else arr.unshift(entry);
+
+          const list = data[activeTab] || [];
+          const idx = list.findIndex((x) => x.id === record.id);
+          if (idx >= 0) list[idx] = Object.assign({}, list[idx], record);
+          else list.unshift(record);
+          data[activeTab] = list;
+
+          recordAudit(existing ? "UPDATE" : "CREATE", activeTab, record.id, record.title, "");
           saveLocalData();
           closeEntryModal();
           renderAll();
           pushSync();
-          showToast("Entry saved!");
+          showToast("Entry saved");
         });
 
         document.getElementById("deleteEntryBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked()) {
+            showToast("Unlock Admin mode to delete entries.");
+            openAdminModal();
+            return;
+          }
           const id = document.getElementById("entryId").value;
-          if (!id) return;
-          data[activeTab] = data[activeTab].filter((r) => r.id !== id);
+          const row = (data[activeTab] || []).find((x) => x.id === id);
+          if (!row) return;
+          row.deleted = true;
+          row.deletedBy = getUserName();
+          row.deletedAt = new Date().toISOString();
+          row.ts = Date.now();
+          recordAudit("DELETE", activeTab, row.id, row.title, "Deleted by Admin");
           saveLocalData();
           closeEntryModal();
           renderAll();
@@ -1238,37 +1270,142 @@
           showToast("Entry deleted");
         });
 
-        // Sync modal controls
+        document.getElementById("closeGatePassModal").addEventListener("click", closeGatePassModal);
+        document.getElementById("cancelGpBtn").addEventListener("click", closeGatePassModal);
+
+        document.getElementById("markAllReturnedBtn").addEventListener("click", () => {
+          const today = todayISO();
+          document.querySelectorAll("#gpItemsContainer .gp-item").forEach((card) => {
+            if (card.querySelector(".gp-issued").checked) {
+              card.querySelector(".gp-returned").checked = true;
+            }
+          });
+          if (!document.getElementById("gpDateReturned").value) {
+            document.getElementById("gpDateReturned").value = today;
+          }
+          showToast("All issued items ticked as returned");
+        });
+
+        document.getElementById("gatePassForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const existingId = document.getElementById("gpId").value;
+          const items = [];
+          document.querySelectorAll("#gpItemsContainer .gp-item").forEach((card) => {
+            items.push({
+              num: Number(card.dataset.num),
+              name: card.dataset.name,
+              qty: Number(card.querySelector(".gp-qty").value || 0),
+              condNow: card.querySelector(".gp-cond-now").value,
+              issued: card.querySelector(".gp-issued").checked,
+              returned: card.querySelector(".gp-returned").checked,
+              remarksIssue: card.querySelector(".gp-remarks-issue").value.trim(),
+              condReturn: card.querySelector(".gp-cond-return").value,
+              remarksReturn: card.querySelector(".gp-remarks-return").value.trim()
+            });
+          });
+
+          const dateReturned = document.getElementById("gpDateReturned").value;
+          const allReturned = items.filter((i) => i.issued).every((i) => i.returned) && Boolean(dateReturned);
+
+          const record = {
+            id: existingId || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            date: document.getElementById("gpDateIssued").value,
+            serialNo: document.getElementById("gpSerialNo").value.trim(),
+            serviceDay: document.getElementById("gpServiceDay").value,
+            loggedOutService: document.getElementById("gpLoggedOutService").value,
+            loggedInService: document.getElementById("gpLoggedInService").value,
+            purpose: document.getElementById("gpPurpose").value.trim(),
+            issuedBy: document.getElementById("gpIssuedBy").value.trim(),
+            issuedTo: document.getElementById("gpIssuedTo").value.trim(),
+            securityName: document.getElementById("gpSecurityName").value.trim(),
+            otherItems: document.getElementById("gpOtherItems").value.trim(),
+            returnedBy: document.getElementById("gpReturnedBy").value.trim(),
+            dateReturned,
+            securityReturn: document.getElementById("gpSecurityReturn").value.trim(),
+            details: document.getElementById("gpDetails").value.trim(),
+            status: allReturned ? "COMPLETED" : "RUNNING",
+            items,
+            ts: Date.now()
+          };
+
+          const list = data[activeTab] || [];
+          const idx = list.findIndex((x) => x.id === record.id);
+          if (idx >= 0) list[idx] = Object.assign({}, list[idx], record);
+          else list.unshift(record);
+          data[activeTab] = list;
+
+          recordAudit(existingId ? "UPDATE_PASS" : "CREATE_PASS", activeTab, record.id, record.serialNo || record.issuedTo, "");
+          saveLocalData();
+          closeGatePassModal();
+          renderAll();
+          pushSync();
+          showToast("Gate pass saved");
+        });
+
+        document.getElementById("deleteGpBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked()) {
+            showToast("Unlock Admin mode to delete gate passes.");
+            openAdminModal();
+            return;
+          }
+          const id = document.getElementById("gpId").value;
+          const row = (data[activeTab] || []).find((x) => x.id === id);
+          if (!row) return;
+          row.deleted = true;
+          row.deletedBy = getUserName();
+          row.deletedAt = new Date().toISOString();
+          row.ts = Date.now();
+          recordAudit("DELETE_PASS", activeTab, row.id, row.serialNo || "Gate pass", "Deleted by Admin");
+          saveLocalData();
+          closeGatePassModal();
+          renderAll();
+          pushSync();
+          showToast("Gate pass deleted");
+        });
+
+        // Sync / JSON Modal
         document.getElementById("syncModalBtn").addEventListener("click", () => {
           document.getElementById("syncUrlInput").value = getSyncUrl();
+          document.getElementById("syncTestOutput").classList.add("hidden");
           document.getElementById("syncModal").classList.remove("hidden");
         });
         document.getElementById("closeSyncModal").addEventListener("click", () => {
           document.getElementById("syncModal").classList.add("hidden");
         });
         document.getElementById("saveSyncUrlBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked()) {
+            showToast("Unlock Admin mode to change the Sync URL.");
+            openAdminModal();
+            return;
+          }
           const val = document.getElementById("syncUrlInput").value.trim();
-          if (val) localStorage.setItem(STORAGE_SYNC_KEY, val);
-          else localStorage.removeItem(STORAGE_SYNC_KEY);
-          showToast("Sync URL saved. Pulling latest...");
-          pullSync();
+          if (!val) return;
+          localStorage.setItem(STORAGE_SYNC_KEY, val);
+          recordAudit("UPDATE_SYNC_URL", "system", "", val, "");
+          pushSync();
+          showToast("Sync URL saved");
         });
         document.getElementById("resetSyncUrlBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked()) {
+            showToast("Unlock Admin mode to reset the Sync URL.");
+            openAdminModal();
+            return;
+          }
           localStorage.removeItem(STORAGE_SYNC_KEY);
           document.getElementById("syncUrlInput").value = DEFAULT_SYNC_URL;
+          pushSync();
           showToast("Reset to default Sheet URL");
-          pullSync();
         });
         document.getElementById("testGetBtn").addEventListener("click", async () => {
           const out = document.getElementById("syncTestOutput");
           out.classList.remove("hidden");
           out.textContent = "Testing GET...";
           try {
-            const res = await fetch(`${getSyncUrl()}?t=${Date.now()}`, { method: "GET", redirect: "follow" });
+            const res = await fetch(`${getSyncUrl()}?t=${Date.now()}`, { cache: "no-store" });
             const txt = await res.text();
-            out.textContent = `HTTP ${res.status} (${res.ok ? "OK" : "ERR"}): ${txt.slice(0, 240) || "{}"}`;
+            out.textContent = `HTTP ${res.status}: ${txt.slice(0, 400)}`;
           } catch (err) {
-            out.textContent = `GET failed: ${err.message}`;
+            out.textContent = `Error: ${err.message}`;
           }
         });
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -1279,6 +1416,12 @@
           a.click();
         });
         document.getElementById("importJsonInput").addEventListener("change", (e) => {
+          if (!isAdminUnlocked()) {
+            showToast("Unlock Admin mode to import JSON.");
+            e.target.value = "";
+            openAdminModal();
+            return;
+          }
           const file = e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
@@ -1286,6 +1429,7 @@
             try {
               const parsed = JSON.parse(reader.result);
               data = mergeDatasets(data, parsed);
+              recordAudit("IMPORT_JSON", "system", "", `Imported ${file.name}`, "");
               saveLocalData();
               renderAll();
               pushSync();
@@ -1302,7 +1446,11 @@
         pullSync();
       }
 
-      window.addEventListener("DOMContentLoaded", init);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
