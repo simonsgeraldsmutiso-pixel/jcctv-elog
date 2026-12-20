@@ -122,7 +122,7 @@ var TABS={
    F("action","Action taken / needed","textarea",{w:1}),F("dateResolved","Date resolved","date")]}
 };
 var order=["ob","church","equipment","editorial","transmission","issues"], cur="editorial", data={}, editing=null, editingTab=null, lastSyncMsg="";
-var DEFAULT_SYNC_URL="https://script.google.com/macros/s/AKfycbwFrrMtNrRzZkI6IOg1RHGlyVJ0K2IU0-uA_Irok-12GPuhzJXuSPD8JVksgF6tiAFu/exec";
+var DEFAULT_SYNC_URL="https://script.google.com/macros/s/AKfycbwcPCDGkkHMYTSu4_BC26Oh14uZ5CwN1DURK6a8GCPdToDqgvGLl2A66ZoXKkE70_cZ/exec";
 order.forEach(function(k){data[k]=[]});
 
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._tm);toast._tm=setTimeout(function(){t.classList.remove("show")},2400)}
