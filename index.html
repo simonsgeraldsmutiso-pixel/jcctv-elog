@@ -915,6 +915,8 @@
         const localParts = [];
         const centralParts = [];
         let offset = 0;
+        const dosTime = ((22 << 11) | (35 << 5)) & 0xffff;
+        const dosDate = (((2026 - 1980) << 9) | (12 << 5) | 20) & 0xffff;
         files.forEach((f) => {
           const nameBytes = enc.encode(f.name);
           const dataBytes = enc.encode(f.data);
@@ -923,11 +925,15 @@
           const lv = new DataView(localHeader.buffer);
           lv.setUint32(0, 0x04034b50, true);
           lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
           lv.setUint16(8, 0, true);
+          lv.setUint16(10, dosTime, true);
+          lv.setUint16(12, dosDate, true);
           lv.setUint32(14, crc, true);
           lv.setUint32(18, dataBytes.length, true);
           lv.setUint32(22, dataBytes.length, true);
           lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
           localHeader.set(nameBytes, 30);
           localParts.push(localHeader, dataBytes);
 
@@ -936,10 +942,19 @@
           cv.setUint32(0, 0x02014b50, true);
           cv.setUint16(4, 20, true);
           cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, dosTime, true);
+          cv.setUint16(14, dosDate, true);
           cv.setUint32(16, crc, true);
           cv.setUint32(20, dataBytes.length, true);
           cv.setUint32(24, dataBytes.length, true);
           cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
           cv.setUint32(42, offset, true);
           cenHeader.set(nameBytes, 46);
           centralParts.push(cenHeader);
@@ -949,13 +964,25 @@
         const eocd = new Uint8Array(22);
         const ev = new DataView(eocd.buffer);
         ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
         ev.setUint16(8, files.length, true);
         ev.setUint16(10, files.length, true);
         ev.setUint32(12, centralSize, true);
         ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
         return new Blob([...localParts, ...centralParts, eocd], {
           type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         });
+      }
+
+      function xmlEscape(s) {
+        return String(s || "")
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function xmlEscape(s) {
@@ -1016,16 +1043,19 @@
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 </Types>`;
         const rels = `<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/relationships">
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
 </Relationships>`;
+        const docRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`;
         const docXml = `<?xml version="1.0" encoding="UTF-8"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>${paras.join("")}</w:body>
+  <w:body>${paras.join("")}<w:sectPr/></w:body>
 </w:document>`;
         const blob = buildZipStore([
           { name: "[Content_Types].xml", data: contentTypes },
           { name: "_rels/.rels", data: rels },
+          { name: "word/_rels/document.xml.rels", data: docRels },
           { name: "word/document.xml", data: docXml }
         ]);
         const url = URL.createObjectURL(blob);
