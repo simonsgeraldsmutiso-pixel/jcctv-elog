@@ -994,8 +994,10 @@
               ${(TAB_SCHEMAS[activeTab]?.fields || []).filter((f) => r[f.key]).map((f) => `<div class="text-xs text-gray-300"><span class="font-semibold text-gray-200">${escapeHtml(f.label)}:</span> ${escapeHtml(r[f.key])}</div>`).join("")}
               ${r.notes ? `<div class="text-xs text-gray-400 whitespace-pre-wrap">${escapeHtml(r.notes)}</div>` : ""}
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                ${isRunning && activeTab === "editorial" ? `<button type="button" data-logout-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Log out now</button>` : ""}
-                <button type="button" data-edit-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Edit</button>
+                ${isRunning && activeTab === "editorial" && (admin || isOwnedByCurrentUser("editorial", r)) ? `<button type="button" data-logout-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Log out now</button>` : ""}
+                ${admin || isOwnedByCurrentUser(activeTab, r)
+                  ? `<button type="button" data-edit-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Edit</button>`
+                  : `<span class="text-[11px] text-gray-500 italic">Owned by ${escapeHtml(r.user)} (Admin required to edit)</span>`}
               </div>
             </div>
           `;
@@ -1309,13 +1311,21 @@
       }
 
       function openEntryModal(existing = null) {
+        if (existing && !canEditRecord(activeTab, existing)) {
+          showToast(`Locked: ${existing.user || "another user"} owns this log. Unlock Admin to edit.`);
+          openAdminModal();
+          return;
+        }
         const schema = TAB_SCHEMAS[activeTab] || { titleLabel: "Title / Suite / Equipment", titlePlaceholder: "", fields: [] };
         document.getElementById("entryModalTitle").textContent = existing ? "Edit Entry" : `New Entry (${TABS.find((t) => t.id === activeTab).label})`;
         document.getElementById("entryTitleLabel").textContent = schema.titleLabel;
         document.getElementById("entryTitle").placeholder = schema.titlePlaceholder;
         document.getElementById("entryId").value = existing ? existing.id : "";
         document.getElementById("entryDate").value = existing ? existing.date : (document.getElementById("dateFilter").value || todayISO());
-        document.getElementById("entryUser").value = existing ? existing.user : (getUserName() === "Unknown" ? "" : getUserName());
+        const entryUserEl = document.getElementById("entryUser");
+        entryUserEl.value = existing ? existing.user : (getUserName() === "Unknown" ? "" : getUserName());
+        entryUserEl.readOnly = !isAdminUnlocked();
+        entryUserEl.classList.toggle("opacity-70", !isAdminUnlocked());
         document.getElementById("entryTitle").value = existing ? existing.title : "";
         document.getElementById("entryStartTime").value = existing ? (existing.startTime || "") : nowTimeHHMM();
         document.getElementById("entryEndTime").value = existing ? (existing.endTime || "") : "";
@@ -1679,7 +1689,7 @@
           const record = {
             id: existingId || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             date: document.getElementById("entryDate").value,
-            user: isAdminUnlocked() ? submittedUser : accountOwner,
+            user: existing && !isAdminUnlocked() ? existing.user : (isAdminUnlocked() ? submittedUser : accountOwner),
             title: document.getElementById("entryTitle").value.trim(),
             startTime: document.getElementById("entryStartTime").value,
             endTime: document.getElementById("entryEndTime").value,
