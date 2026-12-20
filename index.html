@@ -985,10 +985,6 @@
           .replace(/"/g, "&quot;");
       }
 
-      function xmlEscape(s) {
-        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      }
-
       function escapeHtml(s) {
         return xmlEscape(s);
       }
@@ -1088,23 +1084,33 @@
         URL.revokeObjectURL(url);
       }
 
-      function populateReportUsers() {
-        const sel = document.getElementById("reportUserSelect");
-        const admin = isAdminUnlocked();
-        const currentUser = normalizeName(getUserName());
-        const names = new Set();
-        TABS.forEach((t) => (data[t.id] || []).forEach((r) => {
-          if (!r.deleted && (r.user || r.issuedTo)) names.add(normalizeName(r.user || r.issuedTo));
-        }));
-        if (currentUser) names.add(currentUser);
-        const sorted = Array.from(names).sort();
-        if (admin) {
-          sel.disabled = false;
-          sel.innerHTML = `<option value="__ALL__">All accounts</option>` + sorted.map((n) => `<option value="${n}">${n}</option>`).join("");
-        } else {
-          sel.disabled = true;
-          sel.innerHTML = `<option value="${currentUser || "UNKNOWN"}">${currentUser || "No account set"}</option>`;
-        }
+      function downloadWeeklyReportCSV(weekVal, userVal, teamVal) {
+        const report = compileWeeklyPerUserReport(weekVal, userVal, teamVal);
+        const headers = ["week", "account", "team", "date", "title_or_serial", "status", "hours", "summary"];
+        const lines = [headers.join(",")];
+        report.filteredUsers.forEach((u) => {
+          report.targetTabs.forEach((t) => {
+            (u.sections[t.id] || []).forEach((r) => {
+              const hrs = t.id === "editorial" ? calcHours(r.startTime, r.endTime).toFixed(1) : "";
+              const title = r.title || r.serialNo || "Entry";
+              const summary = isPassTab(t.id)
+                ? `Issued: ${(r.items || []).filter((i) => i.issued).length}, Returned: ${(r.items || []).filter((i) => i.returned).length}`
+                : [r.condition, r.project, r.notes].filter(Boolean).join(" | ");
+              const rowVals = [report.range.label, u.user, t.label, r.date || "", title, r.status || "", hrs, summary];
+              lines.push(rowVals.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+            });
+          });
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const teamSlug = teamVal === "__ALL_TEAMS__" ? "combined_teams" : teamVal;
+        const userSlug = userVal === "__ALL__" ? "all_users" : userVal;
+        a.download = `jcctv_weekly_${teamSlug}_${report.range.label}_${userSlug}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Weekly CSV report downloaded");
       }
 
       function init() {
@@ -1425,7 +1431,13 @@
             document.getElementById("reportTeamSelect").value
           );
         });
-        document.getElementById("downloadReportCsvBtn").addEventListener("click", downloadCSV);
+        document.getElementById("downloadReportCsvBtn").addEventListener("click", () => {
+          downloadWeeklyReportCSV(
+            document.getElementById("reportWeekInput").value,
+            document.getElementById("reportUserSelect").value,
+            document.getElementById("reportTeamSelect").value
+          );
+        });
         document.getElementById("copyReportBtn").addEventListener("click", () => {
           const txt = document.getElementById("reportPreview").textContent;
           const tmp = document.createElement("textarea");
