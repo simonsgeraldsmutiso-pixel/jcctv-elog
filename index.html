@@ -1,1459 +1,1039 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>JCC TV Team Equipment E-Log</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: "Inter", system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --text: #e6edf7;
+      --muted: #93a1b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(59, 130, 246, 0.45);
+      outline-offset: 1px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: background 0.15s ease, transform 0.05s ease; }
+    button:hover { background: var(--panel-2); }
+    button:active { transform: translateY(1px); }
+    button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    button.success { background: var(--accent-2); border-color: transparent; color: #062118; }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+
+    main { max-width: 1280px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--muted); }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .kpi label { display: block; color: var(--muted); font-size: 12px; }
+    .kpi strong { font-size: 24px; font-weight: 800; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .slot { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .slot-head { display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge.free { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .badge.running { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .row-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .row-meta { color: var(--muted); font-size: 13px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .status-bar { color: var(--muted); font-size: 12px; }
+
+    dialog {
+      width: min(720px, 94vw);
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .dlg-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; min-height: 180px; }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
-<body class="bg-[#0b0f19] text-gray-100 min-h-screen">
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#1e40af] text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">JCC TV Team Equipment E-Log</h1>
-        <p class="text-xs sm:text-sm text-blue-100">Open access equipment gate-pass • Edit 1–5 daily logins • Transmission &amp; Challenges</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="flex items-center gap-2 bg-white/15 border border-white/25 rounded-lg px-3 py-1.5 text-xs sm:text-sm">
-          <span class="text-blue-100">Your name:</span>
-          <input
-            id="userNameInput"
-            type="text"
-            placeholder="e.g. JOSHUA"
-            class="bg-transparent text-white placeholder-blue-200/70 focus:outline-none w-28 sm:w-36 font-medium"
-          />
-        </label>
-        <button id="adminToggleBtn" type="button" class="text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition">
-          Admin: Locked
-        </button>
-        <button id="shareLinkBtn" type="button" class="text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition">
-          Share link
-        </button>
-        <button id="syncModalBtn" type="button" class="text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition">
-          Sync / JSON
-        </button>
-      </div>
+<body>
+  <header>
+    <div class="brand">
+      <h1>JCC TV Team Equipment E-Log</h1>
+      <small id="headerSub">Local-first equipment &amp; suite log with Google Sheets sync</small>
+    </div>
+    <div class="controls">
+      <input id="operatorNameInput" type="text" placeholder="Your name" aria-label="Your name" />
+      <button id="adminToggleBtn" type="button">Admin: Locked</button>
+      <button id="shareLinkBtn" type="button">Share link</button>
+      <button id="syncModalBtn" type="button" class="primary">Sync / JSON</button>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Tabs -->
-    <nav id="tabsNav" class="flex flex-wrap gap-2 border-b border-gray-800 pb-3"></nav>
+  <main>
+    <nav class="tabs" id="tabsBar" aria-label="Log categories"></nav>
 
-    <!-- KPI Cards -->
-    <section id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
+    <section class="kpis" id="kpiGrid"></section>
 
-    <!-- Toolbar -->
-    <section class="flex flex-wrap items-center gap-2.5">
-      <button id="newEntryBtn" type="button" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg px-4 py-2 transition">
-        + New entry
-      </button>
-      <input
-        id="dateFilter"
-        type="date"
-        class="bg-[#111827] border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-      <select id="scopeFilter" class="bg-[#111827] border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <option value="day">Selected date</option>
-        <option value="week">Selected week</option>
-        <option value="all">All dates</option>
-      </select>
-      <input
-        id="weekFilter"
-        type="week"
-        title="Select reporting week (Mon–Sun)"
-        class="bg-[#111827] border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-      <button id="weeklyReportBtn" type="button" class="bg-[#111827] hover:bg-gray-800 border border-gray-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition">
-        Weekly report
-      </button>
-      <button id="toolbarDocxBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg px-4 py-2 transition">
-        Download DOCX
-      </button>
-      <button id="downloadCsvBtn" type="button" class="bg-[#111827] hover:bg-gray-800 border border-gray-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition">
-        Download CSV
-      </button>
-    </section>
-
-    <!-- Sync Status Line -->
-    <div id="syncStatusBar" class="text-xs text-gray-400 flex flex-wrap items-center gap-1">
-      Open access • Initializing sync...
-    </div>
-
-    <!-- Editorial Daily Login Board -->
-    <section id="editorialBoard" class="hidden bg-[#111827] border border-gray-800 rounded-xl p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 class="text-sm font-semibold text-white">Daily login board — Edit 1 to Edit 5</h2>
-        <span class="text-xs text-gray-400">Stays IN USE across dates until logged out</span>
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <button id="newEntryBtn" type="button" class="primary">+ New entry</button>
+        <input id="dateFilterInput" type="date" aria-label="Filter date" />
+        <input id="weekFilterInput" type="text" placeholder="Week (e.g. Week 51, 2026)" aria-label="Week filter" />
       </div>
-      <div id="editorialSlots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      <div class="toolbar-right">
+        <button id="weeklyReportBtn" type="button">Weekly report</button>
+        <button id="exportCsvBtn" type="button">Download CSV</button>
+      </div>
     </section>
 
-    <!-- Entries List -->
-    <section id="entriesList" class="space-y-3"></section>
+    <div class="status-bar" id="statusBar">Ready</div>
+
+    <section id="slotsSection"></section>
+    <section class="card-list" id="entriesList"></section>
   </main>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-gray-900 border border-gray-700 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
-
-  <!-- Standard Entry Modal -->
-  <div id="entryModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="entryModalTitle" class="text-lg font-semibold text-white">New Entry</h3>
-        <button id="closeEntryModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <form id="entryForm" class="space-y-3">
-        <input type="hidden" id="entryId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Date</label>
-            <input id="entryDate" type="date" required class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Person / Operator</label>
-            <input id="entryUser" type="text" required class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Unit / Suite / Title</label>
-            <input id="entryTitle" type="text" required placeholder="e.g. Edit 2 / Camera A" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Start Time</label>
-            <input id="entryStart" type="time" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">End Time</label>
-            <input id="entryEnd" type="time" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Status</label>
-            <select id="entryStatus" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
-              <option value="RUNNING / OUT">RUNNING / OUT</option>
-              <option value="COMPLETED / RETURNED">COMPLETED / RETURNED</option>
-              <option value="OPEN (Challenge)">OPEN (Challenge)</option>
-              <option value="RESOLVED (Challenge)">RESOLVED (Challenge)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Condition</label>
-            <input id="entryCondition" type="text" placeholder="Working well" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Project / Program</label>
-            <input id="entryProject" type="text" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Platform / Location</label>
-            <input id="entryPlatform" type="text" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Storage / Drive</label>
-            <input id="entryStorage" type="text" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Details / Notes</label>
-          <textarea id="entryNotes" rows="3" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button id="deleteEntryBtn" type="button" class="bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-200 text-sm rounded-lg px-4 py-2">
-            Delete entry
-          </button>
-          <div class="flex gap-2">
-            <button id="cancelEntryBtn" type="button" class="bg-gray-800 hover:bg-gray-700 text-white text-sm rounded-lg px-4 py-2">Cancel</button>
-            <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg px-4 py-2">Save entry</button>
-          </div>
-        </div>
-      </form>
+  <!-- Sync & JSON Backup Modal -->
+  <dialog id="syncDialog">
+    <div class="dlg-head">
+      <strong>Google Sheets Sync &amp; JSON Backup</strong>
+      <button type="button" id="closeSyncDialogBtn">✕</button>
     </div>
-  </div>
-
-  <!-- Gate Pass Modal -->
-  <div id="passModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="passModalTitle" class="text-lg font-semibold text-white">Equipment Gate Pass</h3>
-        <button id="closePassModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+    <div class="dlg-body">
+      <div class="field">
+        <label for="syncUrlInput">Apps Script Web App URL (Admin only to edit)</label>
+        <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
-      <form id="passForm" class="space-y-4">
-        <input type="hidden" id="passId" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Date</label>
-            <input id="passDate" type="date" required class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Serial No.</label>
-            <input id="passSerial" type="text" placeholder="JCC-2026-001" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Issued To / Operator</label>
-            <input id="passIssuedTo" type="text" required class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="saveSyncUrlBtn">Save URL</button>
+        <button type="button" id="resetSyncUrlBtn">Reset default</button>
+        <button type="button" id="testSheetGetBtn" class="success">Test Sheet GET</button>
+        <button type="button" id="pushSheetBtn" class="primary">Push now</button>
+      </div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label for="jsonSnapshotArea">JSON Snapshot (Import requires Admin)</label>
+          <button type="button" id="copyJsonBtn">Copy JSON</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Purpose / Event</label>
-            <input id="passPurpose" type="text" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Status</label>
-            <select id="passStatus" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
-              <option value="RUNNING">RUNNING (Out)</option>
-              <option value="COMPLETED">COMPLETED (Returned)</option>
-            </select>
-          </div>
-        </div>
-        <div class="border border-gray-800 rounded-xl p-3 space-y-2 max-h-72 overflow-y-auto">
-          <div class="text-xs font-semibold text-gray-300">JCCTV Inventory Checklist (73 items)</div>
-          <div id="passItemsContainer" class="space-y-1.5"></div>
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button id="deletePassBtn" type="button" class="bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-200 text-sm rounded-lg px-4 py-2">
-            Delete pass
-          </button>
-          <div class="flex gap-2">
-            <button id="cancelPassBtn" type="button" class="bg-gray-800 hover:bg-gray-700 text-white text-sm rounded-lg px-4 py-2">Cancel</button>
-            <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg px-4 py-2">Save pass</button>
-          </div>
-        </div>
-      </form>
+        <textarea id="jsonSnapshotArea" class="mono"></textarea>
+      </div>
     </div>
-  </div>
+    <div class="dlg-foot">
+      <button type="button" id="importJsonBtn" class="danger">Import JSON</button>
+    </div>
+  </dialog>
 
-  <!-- Admin Modal -->
-  <div id="adminModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-white">Admin / Supervisor Mode</h3>
-        <button id="closeAdminModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <p class="text-xs text-gray-400">
-        Only the configured Admin account (<strong class="text-gray-200">SIMON</strong>) can unlock Admin mode. Changing your name to another account immediately locks Admin mode.
+  <!-- Admin PIN Modal -->
+  <dialog id="adminDialog">
+    <div class="dlg-head">
+      <strong>Admin / Supervisor Mode</strong>
+      <button type="button" id="closeAdminDialogBtn">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="row-meta" style="margin:0;">
+        Enter your Admin PIN to unlock destructive edits, Sync URL changes, soft-delete restores, and supervisor overrides.
       </p>
-      <div class="space-y-2">
-        <label class="block text-xs text-gray-400">Admin PIN</label>
-        <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <div class="flex gap-2">
-          <button id="unlockAdminBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg px-4 py-2">Unlock Admin</button>
-          <button id="lockAdminBtn" type="button" class="bg-gray-800 hover:bg-gray-700 text-white text-sm rounded-lg px-4 py-2">Lock Admin</button>
-        </div>
+      <div class="field">
+        <label for="adminPinInput">Admin PIN</label>
+        <input id="adminPinInput" type="password" placeholder="Enter PIN (default JCC2026)" />
       </div>
-      <div class="border-t border-gray-800 pt-3 space-y-2">
-        <label class="block text-xs text-gray-400">Change Admin PIN (when unlocked)</label>
-        <div class="flex gap-2">
-          <input id="newAdminPinInput" type="password" placeholder="New PIN" class="flex-1 bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-          <button id="updateAdminPinBtn" type="button" class="bg-blue-600 hover:bg-blue-500 text-white text-sm rounded-lg px-3 py-2">Update PIN</button>
-        </div>
-      </div>
-      <div class="border-t border-gray-800 pt-3 flex items-center justify-between">
-        <span class="text-xs text-gray-400">Admin recovery</span>
-        <button id="restoreDeletedBtn" type="button" class="bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-200 text-xs rounded-lg px-3 py-2">
-          Restore soft-deleted rows
-        </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="unlockAdminBtn" class="primary">Unlock Admin</button>
+        <button type="button" id="lockAdminBtn">Lock Admin</button>
+        <button type="button" id="restoreDeletedBtn">Restore soft-deleted rows</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <!-- Sync / JSON Modal -->
-  <div id="syncModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-white">Google Sheets Sync &amp; JSON Backup</h3>
-        <button id="closeSyncModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <div class="space-y-2">
-        <label class="block text-xs text-gray-400">Apps Script Web App URL (Admin only to edit)</label>
-        <input id="syncUrlInput" type="url" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <div class="flex flex-wrap gap-2">
-          <button id="saveSyncUrlBtn" type="button" class="bg-blue-600 hover:bg-blue-500 text-white text-sm rounded-lg px-3 py-2">Save URL</button>
-          <button id="resetSyncUrlBtn" type="button" class="bg-gray-800 hover:bg-gray-700 text-white text-sm rounded-lg px-3 py-2">Reset default</button>
-          <button id="testSyncGetBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm rounded-lg px-3 py-2">Test Sheet GET</button>
-          <button id="pushNowBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm rounded-lg px-3 py-2">Push now</button>
-        </div>
-      </div>
-      <div class="space-y-2 border-t border-gray-800 pt-3">
-        <div class="flex items-center justify-between">
-          <label class="block text-xs text-gray-400">JSON Snapshot (Import requires Admin)</label>
-          <button id="copyJsonBtn" type="button" class="text-xs text-blue-400 hover:text-blue-300">Copy JSON</button>
-        </div>
-        <textarea id="jsonBox" rows="6" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-xs font-mono text-gray-200"></textarea>
-        <div class="flex justify-end">
-          <button id="importJsonBtn" type="button" class="bg-amber-600 hover:bg-amber-500 text-white text-sm rounded-lg px-4 py-2">Import JSON</button>
-        </div>
-      </div>
+  <!-- Entry Create/Edit Modal -->
+  <dialog id="entryDialog">
+    <div class="dlg-head">
+      <strong id="entryDialogTitle">Entry</strong>
+      <button type="button" id="closeEntryDialogBtn">✕</button>
     </div>
-  </div>
-
-  <!-- Weekly Report Modal -->
-  <div id="weeklyReportModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-gray-700 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-white">Weekly Log Report</h3>
-        <button id="closeWeeklyReportModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Week</label>
-          <input id="reportWeekInput" type="week" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+    <form id="entryForm" class="dlg-body">
+      <input type="hidden" id="entryIdInput" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="entryTitleInput">Title / Item</label>
+          <input id="entryTitleInput" type="text" required />
         </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Account</label>
-          <select id="reportUserSelect" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+        <div class="field">
+          <label for="entryUserInput">Operator</label>
+          <input id="entryUserInput" type="text" required />
         </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Section / Team</label>
-          <select id="reportTeamSelect" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
-            <option value="__ALL_TEAMS__">All teams (combined)</option>
-            <option value="ob">OB Equipment</option>
-            <option value="church">Church Services</option>
-            <option value="equipment">Inventory Pass</option>
-            <option value="editorial">Editorial</option>
-            <option value="transmission">Transmission</option>
-            <option value="issues">Challenges</option>
+        <div class="field">
+          <label for="entryDateInput">Date</label>
+          <input id="entryDateInput" type="date" required />
+        </div>
+        <div class="field">
+          <label for="entryStatusInput">Status</label>
+          <select id="entryStatusInput">
+            <option value="OPEN">OPEN</option>
+            <option value="RUNNING">RUNNING</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="RETURNED">RETURNED</option>
           </select>
         </div>
+        <div class="field">
+          <label for="entryHoursInput">Hours</label>
+          <input id="entryHoursInput" type="number" step="0.5" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="entrySlotInput">Suite / Slot (optional)</label>
+          <input id="entrySlotInput" type="text" placeholder="e.g. Edit 1" />
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="generateReportBtn" type="button" class="bg-blue-600 hover:bg-blue-500 text-white text-sm rounded-lg px-4 py-2">Generate report</button>
-        <button id="downloadReportDocxBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm rounded-lg px-4 py-2">Download DOCX</button>
-        <button id="downloadReportCsvBtn" type="button" class="bg-gray-800 hover:bg-gray-700 text-white text-sm rounded-lg px-4 py-2">Download CSV</button>
-        <button id="copyReportBtn" type="button" class="bg-gray-800 hover:bg-gray-700 text-white text-sm rounded-lg px-4 py-2">Copy summary</button>
+      <div class="field">
+        <label for="entryNotesInput">Notes</label>
+        <textarea id="entryNotesInput" rows="3"></textarea>
       </div>
-      <pre id="reportPreview" class="bg-[#0b0f19] border border-gray-800 rounded-xl p-4 text-xs text-gray-200 whitespace-pre-wrap overflow-x-auto max-h-96"></pre>
+      <div class="dlg-foot" style="padding:12px 0 0;border-top:none;">
+        <button type="button" id="deleteEntryBtn" class="danger">Soft delete</button>
+        <button type="submit" class="primary">Save entry</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Weekly Report Modal -->
+  <dialog id="reportDialog">
+    <div class="dlg-head">
+      <strong>Weekly Report Summary</strong>
+      <button type="button" id="closeReportDialogBtn">✕</button>
     </div>
-  </div>
+    <div class="dlg-body">
+      <div id="reportSummaryText" class="row-meta"></div>
+      <textarea id="reportPreviewArea" class="mono" readonly></textarea>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="downloadReportCsvBtn" class="success">Download Weekly CSV</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    (function () {
-      const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbz-placeholder/exec";
-      const STORAGE_SYNC_KEY = "jcctv_elog_sync_url_v1";
-      const STORAGE_USER_KEY = "jcctv_elog_user_v1";
-      const STORAGE_DATA_KEY = "jcctv_elog_data_v1";
-      const STORAGE_ADMIN_UNLOCKED_KEY = "jcctv_elog_admin_unlocked_v1";
-      const STORAGE_ADMIN_OWNER_KEY = "jcctv_elog_admin_owner_v1";
-      const STORAGE_ADMIN_PIN_KEY = "jcctv_elog_admin_pin_v1";
-      const DEFAULT_ADMIN_PIN = "JCC2026";
-      const ADMIN_ACCOUNTS = ["SIMON"];
+    const STORAGE_KEY = "jcctv_elog_data_v1";
+    const OPERATOR_KEY = "jcctv_elog_operator_v1";
+    const ADMIN_PIN_KEY = "jcctv_elog_admin_pin_v1";
+    const SYNC_URL_KEY = "jcctv_elog_sync_url_v1";
+    const AUDIT_QUEUE_KEY = "jcctv_elog_audit_queue_v1";
+    const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbz-placeholder/exec";
+    const TABS = [
+      { id: "ob", label: "OB Equipment" },
+      { id: "church", label: "Church Services" },
+      { id: "equipment", label: "Inventory Pass" },
+      { id: "editorial", label: "Editorial" },
+      { id: "transmission", label: "Transmission" },
+      { id: "issues", label: "Challenges" }
+    ];
+    const EDIT_SLOTS = ["Edit 1", "Edit 2", "Edit 3", "Edit 4", "Edit 5"];
 
-      const TABS = [
-        { id: "ob", label: "OB Equipment" },
-        { id: "church", label: "Church Services" },
-        { id: "equipment", label: "Inventory Pass" },
-        { id: "editorial", label: "Editorial" },
-        { id: "transmission", label: "Transmission" },
-        { id: "issues", label: "Challenges" }
-      ];
+    let state = {
+      activeTab: "editorial",
+      operator: localStorage.getItem(OPERATOR_KEY) || "SIMON",
+      adminPin: localStorage.getItem(ADMIN_PIN_KEY) || "",
+      dateFilter: new Date().toISOString().slice(0, 10),
+      weekFilter: "",
+      lastSyncedAt: "",
+      data: createEmptyData(),
+      auditQueue: safeJsonParse(localStorage.getItem(AUDIT_QUEUE_KEY), [])
+    };
 
-      const INVENTORY_ITEMS = [
-        "Sony FX6 Camera", "Sony FX3 Camera", "Sony A7S III", "Canon C70", "Canon EOS R5",
-        "24-70mm f/2.8 GM II", "70-200mm f/2.8 GM II", "16-35mm f/2.8 GM", "50mm f/1.2 GM", "85mm f/1.4 GM",
-        "ATEM Constellation 8K", "ATEM Television Studio HD", "Blackmagic DeckLink", "Hollyland Mars 4K TX", "Hollyland Mars 4K RX",
-        "Teradek Bolt 6 LT", "DJI RS3 Pro Gimbal", "Ronin 4D Flex", "Sachtler Flowtech Tripod", "Manfrotto 504X Head",
-        "Shure SM7B Mic", "Sennheiser MKH 416", "Rode NTG5 Shotgun", "Sony UWP-D21 Wireless A", "Sony UWP-D21 Wireless B",
-        "Zoom F8n Pro Recorder", "Behringer X32 Rack", "Yamaha QL1 Console", "Clear-Com Intercom Beltpack", "Tally Light Set (4x)",
-        "Atomos Ninja V+", "SmallHD Indie 7", "Feelworld LUT7S", "Aputure 600d Pro", "Aputure 300x",
-        "Nanlite Forza 500B", "Godox SL60W", "Light Dome II", "V-Mount Battery 150Wh #1", "V-Mount Battery 150Wh #2",
-        "V-Mount Battery 150Wh #3", "V-Mount Battery 150Wh #4", "Quad V-Mount Charger", "NP-FZ100 Battery Pack", "Gold Mount Battery #1",
-        "Gold Mount Battery #2", "SDI Cable 50ft #1", "SDI Cable 50ft #2", "SDI Cable 100ft #1", "SDI Cable 100ft #2",
-        "HDMI Fiber Cable 30m", "XLR Cable 25ft #1", "XLR Cable 25ft #2", "Cat6A EtherCon Drum", "PowerCon Extension Reel",
-        "Mac Studio M2 Ultra", "MacBook Pro 16 M3 Max", "NVMe RAID Shuttle 16TB", "SSD T7 Shield 2TB #1", "SSD T7 Shield 2TB #2",
-        "SSD T7 Shield 2TB #3", "SSD T7 Shield 2TB #4", "SDXC UHS-II 256GB #1", "SDXC UHS-II 256GB #2", "CFexpress Type A 160GB",
-        "Elgato Stream Deck XL", "Loupedeck CT", "Sony MDR-7506 Headphones #1", "Sony MDR-7506 Headphones #2", "Pelican 1510 Case #1",
-        "Pelican 1510 Case #2", "Pelican 1615 Air Case", "Heavy Duty C-Stand Set"
-      ];
+    function createEmptyData() {
+      return { ob: [], church: [], equipment: [], editorial: [], transmission: [], issues: [] };
+    }
 
-      const EDIT_SUITES = ["Edit 1", "Edit 2", "Edit 3", "Edit 4", "Edit 5"];
-
-      let activeTab = "editorial";
-      let lastSyncMessage = "Sync endpoint configured";
-      let data = createEmptyData();
-      let pendingAuditEvents = [];
-
-      function createEmptyData() {
-        return { ob: [], church: [], equipment: [], editorial: [], transmission: [], issues: [] };
+    function safeJsonParse(text, fallback) {
+      try {
+        if (!text) return fallback;
+        return JSON.parse(text);
+      } catch (_) {
+        return fallback;
       }
+    }
 
-      function normalizeName(v) {
-        return String(v || "").trim().toUpperCase();
-      }
+    /**
+     * Sanitizes XML/CSV strings by stripping control characters and escaping entities.
+     */
+    function xmlEscape(str) {
+      return String(str == null ? "" : str)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
 
-      function getUserName() {
-        const el = document.getElementById("userNameInput");
-        return (el ? el.value : localStorage.getItem(STORAGE_USER_KEY) || "").trim();
-      }
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
 
-      function isAuthorizedAdminAccount(name) {
-        return ADMIN_ACCOUNTS.includes(normalizeName(name));
-      }
+    function isAdminUnlocked() {
+      return Boolean(state.adminPin && state.adminPin.trim().length >= 4);
+    }
 
-      function enforceAdminAccountConsistency(notifyIfLocked) {
-        const unlocked = sessionStorage.getItem(STORAGE_ADMIN_UNLOCKED_KEY) === "1";
-        const adminOwner = normalizeName(sessionStorage.getItem(STORAGE_ADMIN_OWNER_KEY) || "");
-        const currentUser = normalizeName(getUserName());
-        if (unlocked && (!adminOwner || currentUser !== adminOwner || !isAuthorizedAdminAccount(currentUser))) {
-          sessionStorage.removeItem(STORAGE_ADMIN_UNLOCKED_KEY);
-          sessionStorage.removeItem(STORAGE_ADMIN_OWNER_KEY);
-          if (notifyIfLocked) {
-            showToast("Account changed — reverted to standard account (Admin locked).");
-          }
-          return false;
-        }
-        return unlocked;
-      }
+    function queueAuditEvent(action, tab, recordId, summary, reason = "") {
+      state.auditQueue.push({
+        timestamp: new Date().toISOString(),
+        actor: state.operator || "Unknown",
+        role: isAdminUnlocked() ? "ADMIN" : "OPERATOR",
+        action,
+        tab,
+        recordId: recordId || "",
+        summary: summary || "",
+        reason: reason || ""
+      });
+      localStorage.setItem(AUDIT_QUEUE_KEY, JSON.stringify(state.auditQueue));
+    }
 
-      function isAdminUnlocked() {
-        return enforceAdminAccountConsistency(false);
-      }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      localStorage.setItem(OPERATOR_KEY, state.operator || "");
+      localStorage.setItem(AUDIT_QUEUE_KEY, JSON.stringify(state.auditQueue));
+    }
 
-      function getAdminPin() {
-        return localStorage.getItem(STORAGE_ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
-      }
-
-      function updateAdminButton() {
-        const btn = document.getElementById("adminToggleBtn");
-        if (!btn) return;
-        if (isAdminUnlocked()) {
-          btn.textContent = "Admin: Unlocked";
-          btn.className = "text-xs sm:text-sm font-semibold bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/60 rounded-lg px-3 py-1.5 transition text-emerald-100";
-        } else {
-          btn.textContent = "Admin: Locked";
-          btn.className = "text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 border border-white/30 rounded-lg px-3 py-1.5 transition";
-        }
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove("hidden");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
-      }
-
-      function isPassTab(tabId) {
-        return tabId === "equipment" || tabId === "church";
-      }
-
-      function todayStr() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }
-
-      function isoWeekFromDateStr(dateStr) {
-        const parts = String(dateStr || todayStr()).split("-").map(Number);
-        const dt = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1));
-        const dayNum = dt.getUTCDay() || 7;
-        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
-        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
-        const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
-        return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-      }
-
-      function weekRangeFromIsoWeek(weekStr) {
-        const m = /^(\d{4})-W(\d{2})$/.exec(String(weekStr || "").trim());
-        if (!m) {
-          const t = todayStr();
-          return { label: isoWeekFromDateStr(t), start: t, end: t };
-        }
-        const year = Number(m[1]);
-        const week = Number(m[2]);
-        const jan4 = new Date(Date.UTC(year, 0, 4));
-        const jan4Day = jan4.getUTCDay() || 7;
-        const monday = new Date(jan4);
-        monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1 + (week - 1) * 7);
-        const sunday = new Date(monday);
-        sunday.setUTCDate(monday.getUTCDate() + 6);
-        const fmt = (d) => d.toISOString().slice(0, 10);
-        return { label: `${year}-W${String(week).padStart(2, "0")}`, start: fmt(monday), end: fmt(sunday) };
-      }
-
-      function calcHours(startTime, endTime) {
-        if (!startTime || !endTime) return 0;
-        const [sh, sm] = startTime.split(":").map(Number);
-        const [eh, em] = endTime.split(":").map(Number);
-        if ([sh, sm, eh, em].some(Number.isNaN)) return 0;
-        let diff = (eh * 60 + em) - (sh * 60 + sm);
-        if (diff < 0) diff += 1440;
-        return Math.round((diff / 60) * 10) / 10;
-      }
-
-      function recordAudit(action, tab, recordId, summary, reason) {
-        pendingAuditEvents.push({
-          timestamp: new Date().toISOString(),
-          actor: getUserName() || "Unknown",
-          role: isAdminUnlocked() ? "ADMIN" : "OPERATOR",
-          action,
-          tab,
-          recordId,
-          summary,
-          reason: reason || ""
+    function loadLocal() {
+      const parsed = safeJsonParse(localStorage.getItem(STORAGE_KEY), null);
+      if (parsed && typeof parsed === "object") {
+        const base = createEmptyData();
+        TABS.forEach(t => {
+          base[t.id] = Array.isArray(parsed[t.id]) ? parsed[t.id] : [];
         });
+        state.data = base;
+      }
+    }
+
+    function mergeDatasets(base, incoming) {
+      const out = createEmptyData();
+      TABS.forEach(t => {
+        const map = new Map();
+        (Array.isArray(base[t.id]) ? base[t.id] : []).forEach(r => {
+          if (r && r.id) map.set(r.id, r);
+        });
+        (Array.isArray(incoming && incoming[t.id]) ? incoming[t.id] : []).forEach(r => {
+          if (!r || !r.id) return;
+          const prev = map.get(r.id);
+          if (!prev || (r.ts || 0) >= (prev.ts || 0)) {
+            const merged = Object.assign({}, prev, r);
+            if (prev && prev.deleted && !r.deleted && (prev.ts || 0) > (r.ts || 0)) {
+              merged.deleted = true;
+              merged.deletedBy = prev.deletedBy;
+              merged.deletedAt = prev.deletedAt;
+            }
+            map.set(r.id, merged);
+          }
+        });
+        out[t.id] = Array.from(map.values());
+      });
+      return out;
+    }
+
+    // --- Sync URL & Transport Helpers (JSONP fallback + no-cors POST fallback) ---
+
+    function getSyncUrl() {
+      const saved = localStorage.getItem(SYNC_URL_KEY);
+      const url = (saved && saved.trim()) || DEFAULT_SYNC_URL;
+      return url.trim();
+    }
+
+    function isPlaceholderSyncUrl(url) {
+      const u = String(url || "").trim();
+      return !u || u.includes("placeholder") || !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/i.test(u);
+    }
+
+    function showSyncError(prefix, err) {
+      const msg = err && err.message ? err.message : String(err);
+      showToast(`${prefix}: ${msg}`);
+    }
+
+    function fetchSheetJsonp(url, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__jcctv_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+        const sep = url.includes("?") ? "&" : "?";
+        const script = document.createElement("script");
+        let done = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("JSONP request timed out"));
+        }, timeoutMs);
+
+        window[cbName] = (payload) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error("JSONP script load failed (check Web App access is Anyone)"));
+        };
+
+        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchSheetJson(url) {
+      const cleanUrl = String(url || "").trim();
+      if (isPlaceholderSyncUrl(cleanUrl)) {
+        throw new Error("Paste your real Apps Script /exec URL first.");
       }
 
-      function saveLocalData() {
-        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
-      }
-
-      function loadLocalData() {
+      try {
+        const res = await fetch(cleanUrl, { method: "GET", redirect: "follow" });
+        const text = await res.text();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_DATA_KEY) || "{}");
-          const out = createEmptyData();
-          Object.keys(out).forEach((k) => {
-            if (Array.isArray(raw[k])) out[k] = raw[k];
+          return JSON.parse(text);
+        } catch (_) {
+          throw new Error("Response was not JSON (check Web App access is set to Anyone).");
+        }
+      } catch (fetchErr) {
+        try {
+          const jsonpData = await fetchSheetJsonp(cleanUrl);
+          if (jsonpData && typeof jsonpData === "object") return jsonpData;
+        } catch (_) {
+          // Preserve original fetch diagnostic
+        }
+        throw fetchErr;
+      }
+    }
+
+    async function postSheetPayload(url, payload) {
+      const cleanUrl = String(url || "").trim();
+      if (isPlaceholderSyncUrl(cleanUrl)) {
+        throw new Error("Sync URL is still a placeholder. Paste your Apps Script /exec URL first.");
+      }
+
+      try {
+        const res = await fetch(cleanUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          throw new Error("POST returned non-JSON (check Apps Script deployment & permissions).");
+        }
+      } catch (err) {
+        try {
+          await fetch(cleanUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
           });
-          return out;
-        } catch (e) {
-          return createEmptyData();
+          return { ok: true, opaque: true, warning: "Sent via no-cors fallback; verify RAW_JSON in Sheet." };
+        } catch (noCorsErr) {
+          throw new Error(err && err.message ? err.message : String(noCorsErr));
         }
       }
+    }
 
-      function getSyncUrl() {
-        return (localStorage.getItem(STORAGE_SYNC_KEY) || DEFAULT_SYNC_URL).trim();
+    async function testSheetGet() {
+      const url = getSyncUrl();
+      if (isPlaceholderSyncUrl(url)) {
+        throw new Error("Paste your real Apps Script /exec URL first (still using placeholder).");
       }
-
-      function canManageRecord(row) {
-        if (isAdminUnlocked()) return true;
-        const current = normalizeName(getUserName());
-        if (!current) return false;
-        const owner = normalizeName(row.user || row.issuedTo || "");
-        return owner && owner === current;
+      const data = await fetchSheetJson(url);
+      if (data && data.ok === false) {
+        throw new Error(data.error || "Sheet GET returned ok:false");
       }
+      return data;
+    }
 
-      function requireAccountName() {
-        const name = getUserName();
-        if (!name) {
-          showToast("Enter your name at the top first.");
-          document.getElementById("userNameInput").focus();
-          return false;
-        }
+    async function pushToSheet(payload) {
+      const url = getSyncUrl();
+      if (isPlaceholderSyncUrl(url)) {
+        throw new Error("Paste your real Apps Script /exec URL first (still using placeholder).");
+      }
+      const res = await postSheetPayload(url, payload);
+      if (res && res.ok === false) {
+        throw new Error(res.error || "Sheet POST returned ok:false");
+      }
+      return res;
+    }
+
+    // --- Rendering ---
+
+    function visibleRows(tabId) {
+      const rows = Array.isArray(state.data[tabId]) ? state.data[tabId] : [];
+      return rows.filter(r => {
+        if (!r || r.deleted) return false;
+        if (state.dateFilter && r.date && r.date !== state.dateFilter) return false;
+        if (state.weekFilter && !(r.week || "").toLowerCase().includes(state.weekFilter.toLowerCase())) return false;
         return true;
-      }
+      });
+    }
 
-      function getVisibleRows(tabId) {
-        const rows = (data[tabId] || []).filter((r) => !r.deleted);
-        const scope = document.getElementById("scopeFilter").value;
-        const dateVal = document.getElementById("dateFilter").value;
-        const weekRange = weekRangeFromIsoWeek(document.getElementById("weekFilter").value);
-        const admin = isAdminUnlocked();
-        const currentUser = normalizeName(getUserName());
-
-        return rows.filter((r) => {
-          if (!admin) {
-            const owner = normalizeName(r.user || r.issuedTo || "");
-            if (!currentUser || owner !== currentUser) return false;
-          }
-          if (scope === "day" && dateVal && r.date !== dateVal) return false;
-          if (scope === "week" && (r.date < weekRange.start || r.date > weekRange.end)) return false;
-          return true;
+    function renderTabs() {
+      const bar = document.getElementById("tabsBar");
+      bar.innerHTML = "";
+      TABS.forEach(t => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (state.activeTab === t.id ? " active" : "");
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          state.activeTab = t.id;
+          render();
         });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderKpis() {
+      const rows = visibleRows(state.activeTab);
+      const returnedCount = rows.filter(r => r.status === "RETURNED" || r.status === "COMPLETED").length;
+      const hoursSum = rows.reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
+      const openIssues = visibleRows("issues").filter(r => r.status !== "COMPLETED").length;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><label>Entries (filtered)</label><strong>${rows.length}</strong></div>
+        <div class="kpi"><label>Returned / Completed</label><strong>${returnedCount}</strong></div>
+        <div class="kpi"><label>Hours logged</label><strong>${hoursSum.toFixed(1)}</strong></div>
+        <div class="kpi"><label>Open challenges</label><strong>${openIssues}</strong></div>
+      `;
+    }
+
+    function renderSlots() {
+      const section = document.getElementById("slotsSection");
+      if (state.activeTab !== "editorial") {
+        section.innerHTML = "";
+        return;
       }
 
-      function renderTabs() {
-        const nav = document.getElementById("tabsNav");
-        nav.innerHTML = TABS.map((t) => {
-          const active = t.id === activeTab;
-          return `<button type="button" data-tab="${t.id}" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition ${
-            active ? "bg-blue-600 text-white shadow" : "bg-[#111827] text-gray-300 hover:bg-gray-800 border border-gray-800"
-          }">${t.label}</button>`;
-        }).join("");
-        nav.querySelectorAll(".tab-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            activeTab = btn.dataset.tab;
-            renderAll();
-          });
-        });
-      }
+      const editorialRows = state.data.editorial || [];
+      const cards = EDIT_SLOTS.map(slotName => {
+        const active = editorialRows.find(r => !r.deleted && r.slot === slotName && r.status === "RUNNING");
+        const isRunning = Boolean(active);
+        const canLogout = isRunning && (active.user === state.operator || isAdminUnlocked());
 
-      function renderKPIs() {
-        const allActive = Object.values(data).flat().filter((r) => !r.deleted);
-        let openPasses = 0;
-        ["equipment", "church"].forEach((tab) => {
-          (data[tab] || []).filter((r) => !r.deleted).forEach((r) => {
-            const hasUnreturned = (r.items || []).some((it) => it.issued && !it.returned);
-            if (r.status === "RUNNING" || hasUnreturned) openPasses += 1;
-          });
-        });
-        const tabRows = getVisibleRows(activeTab);
-        const totalHours = tabRows.reduce((sum, r) => sum + calcHours(r.startTime, r.endTime), 0);
-        const openChallenges = (data.issues || []).filter((r) => !r.deleted && String(r.status || "").includes("OPEN")).length;
-
-        const cards = [
-          { label: "Gate passes not fully returned", value: openPasses },
-          { label: "Sessions on date", value: tabRows.length },
-          { label: "Hours on date", value: totalHours.toFixed(1) },
-          { label: "Open challenges", value: openChallenges }
-        ];
-        document.getElementById("kpiGrid").innerHTML = cards.map((c) => `
-          <div class="bg-[#111827] border border-gray-800 rounded-xl p-4">
-            <div class="text-xs text-gray-400">${c.label}</div>
-            <div class="text-2xl font-bold text-white mt-1">${c.value}</div>
-          </div>
-        `).join("");
-      }
-
-      function renderEditorialBoard() {
-        const board = document.getElementById("editorialBoard");
-        if (activeTab !== "editorial") {
-          board.classList.add("hidden");
-          return;
-        }
-        board.classList.remove("hidden");
-        const container = document.getElementById("editorialSlots");
-        const currentUser = normalizeName(getUserName());
-        const admin = isAdminUnlocked();
-
-        container.innerHTML = EDIT_SUITES.map((suite) => {
-          const activeRow = (data.editorial || []).find(
-            (r) => !r.deleted && r.title === suite && String(r.status || "").startsWith("RUNNING")
-          );
-          if (!activeRow) {
-            return `
-              <div class="bg-[#0b0f19] border border-gray-800 rounded-xl p-3 flex flex-col justify-between gap-2">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm font-semibold text-white">${suite}</span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">FREE</span>
-                  </div>
-                  <p class="text-xs text-gray-400 mt-1">Ready for daily login</p>
-                </div>
-                <button type="button" data-login-suite="${suite}" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg py-2 transition">
-                  Log in
-                </button>
-              </div>
-            `;
-          }
-          const isOwner = currentUser && normalizeName(activeRow.user) === currentUser;
-          const canLogout = isOwner || admin;
-          return `
-            <div class="bg-[#0b0f19] border border-amber-500/40 rounded-xl p-3 flex flex-col justify-between gap-2">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-semibold text-white">${suite}</span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium">IN USE</span>
-                </div>
-                <p class="text-xs text-gray-200 mt-1 font-medium">${escapeHtml(activeRow.user || "Unknown")}</p>
-                <p class="text-[11px] text-gray-400">Since ${escapeHtml(activeRow.startTime || "—")} (${escapeHtml(activeRow.date || "")})</p>
-              </div>
-              ${canLogout
-                ? `<button type="button" data-logout-id="${activeRow.id}" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium rounded-lg py-2 transition">
-                    ${!isOwner && admin ? "Force log out" : "Log out"}
-                   </button>`
-                : `<span class="text-[11px] text-gray-500 text-center py-2">Locked to ${escapeHtml(activeRow.user)}</span>`
+        return `
+          <div class="slot">
+            <div class="slot-head">
+              <strong>${xmlEscape(slotName)}</strong>
+              <span class="badge ${isRunning ? "running" : "free"}">${isRunning ? "RUNNING" : "FREE"}</span>
+            </div>
+            <div class="row-meta">${isRunning ? `Operator: ${xmlEscape(active.user)}` : "Ready for daily login"}</div>
+            <div class="row-actions">
+              ${!isRunning
+                ? `<button type="button" class="primary" data-slot-login="${xmlEscape(slotName)}">Log in</button>`
+                : `<button type="button" class="danger" data-slot-logout="${xmlEscape(active.id)}" ${canLogout ? "" : "disabled"}>${isAdminUnlocked() && active.user !== state.operator ? "Force log out" : "Log out now"}</button>`
               }
             </div>
-          `;
-        }).join("");
+          </div>
+        `;
+      }).join("");
 
-        container.querySelectorAll("[data-login-suite]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            if (!requireAccountName()) return;
-            const suite = btn.dataset.loginSuite;
-            const now = new Date();
-            const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-            const row = {
-              id: `ed_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-              date: todayStr(),
-              user: getUserName(),
-              title: suite,
-              startTime: hhmm,
-              endTime: "",
-              status: "RUNNING / OUT",
-              condition: "Working well",
-              project: "",
-              platform: "",
-              storage: "",
-              notes: "Daily suite login",
-              ts: Date.now()
-            };
-            data.editorial.unshift(row);
-            recordAudit("LOGIN_SUITE", "editorial", row.id, `${suite} by ${row.user}`, "");
-            saveLocalData();
-            renderAll();
-            showToast(`Logged into ${suite}`);
+      section.innerHTML = `<div class="grid-slots">${cards}</div>`;
+
+      section.querySelectorAll("[data-slot-login]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const slot = btn.getAttribute("data-slot-login");
+          const id = "ed_" + Date.now();
+          const row = {
+            id,
+            ts: Date.now(),
+            date: state.dateFilter || new Date().toISOString().slice(0, 10),
+            user: state.operator || "Operator",
+            title: `${slot} session`,
+            slot,
+            status: "RUNNING",
+            hours: 0,
+            notes: "Daily suite login"
+          };
+          state.data.editorial.push(row);
+          queueAuditEvent("LOGIN", "editorial", id, `${slot} login by ${row.user}`);
+          saveLocal();
+          render();
+          showToast(`Logged into ${slot}`);
+        });
+      });
+
+      section.querySelectorAll("[data-slot-logout]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-slot-logout");
+          const row = state.data.editorial.find(r => r.id === id);
+          if (!row) return;
+          const isOverride = isAdminUnlocked() && row.user !== state.operator;
+          row.status = "COMPLETED";
+          row.ts = Date.now();
+          queueAuditEvent(
+            isOverride ? "OVERRIDE_LOGOUT" : "LOGOUT",
+            "editorial",
+            row.id,
+            `${row.slot} logout (${row.user})`,
+            isOverride ? `Supervisor override by ${state.operator}` : ""
+          );
+          saveLocal();
+          render();
+          showToast(isOverride ? "Supervisor override logout recorded" : "Logged out");
+        });
+      });
+    }
+
+    function renderEntries() {
+      const list = document.getElementById("entriesList");
+      const rows = visibleRows(state.activeTab);
+      if (!rows.length) {
+        list.innerHTML = `<div class="row-card"><span class="row-meta">No entries match the current filter.</span></div>`;
+        return;
+      }
+
+      list.innerHTML = rows.map(r => `
+        <div class="row-card">
+          <div>
+            <strong>${xmlEscape(r.title || r.id)}</strong>
+            <div class="row-meta">${xmlEscape(r.date || "")} • ${xmlEscape(r.user || "")} • ${xmlEscape(r.status || "OPEN")} • ${Number(r.hours || 0).toFixed(1)}h</div>
+            ${r.notes ? `<div class="row-meta">${xmlEscape(r.notes)}</div>` : ""}
+          </div>
+          <div class="row-actions">
+            <button type="button" data-edit-id="${xmlEscape(r.id)}">Edit</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-edit-id]").forEach(btn => {
+        btn.addEventListener("click", () => openEntryModal(btn.getAttribute("data-edit-id")));
+      });
+    }
+
+    function render() {
+      const adminBtn = document.getElementById("adminToggleBtn");
+      adminBtn.textContent = isAdminUnlocked() ? "Admin: Unlocked" : "Admin: Locked";
+      adminBtn.className = isAdminUnlocked() ? "success" : "";
+
+      document.getElementById("operatorNameInput").value = state.operator;
+      document.getElementById("dateFilterInput").value = state.dateFilter;
+      document.getElementById("weekFilterInput").value = state.weekFilter;
+
+      const syncStatus = isPlaceholderSyncUrl(getSyncUrl()) ? "placeholder URL" : "endpoint configured";
+      const lastSync = state.lastSyncedAt ? ` • Last sync: ${state.lastSyncedAt}` : "";
+      document.getElementById("statusBar").textContent =
+        `Operator: ${state.operator || "—"} • Sync: ${syncStatus} • ${state.auditQueue.length} queued audit event(s)${lastSync}`;
+
+      renderTabs();
+      renderKpis();
+      renderSlots();
+      renderEntries();
+    }
+
+    // --- Modals & Actions ---
+
+    function openEntryModal(recordId = null) {
+      const dlg = document.getElementById("entryDialog");
+      const existing = recordId ? (state.data[state.activeTab] || []).find(r => r.id === recordId) : null;
+
+      document.getElementById("entryDialogTitle").textContent = existing ? "Edit entry" : "New entry";
+      document.getElementById("entryIdInput").value = existing ? existing.id : "";
+      document.getElementById("entryTitleInput").value = existing ? (existing.title || "") : "";
+      document.getElementById("entryUserInput").value = existing ? (existing.user || "") : (state.operator || "");
+      document.getElementById("entryDateInput").value = existing ? (existing.date || state.dateFilter) : (state.dateFilter || new Date().toISOString().slice(0, 10));
+      document.getElementById("entryStatusInput").value = existing ? (existing.status || "OPEN") : "OPEN";
+      document.getElementById("entryHoursInput").value = existing ? (existing.hours || 0) : 0;
+      document.getElementById("entrySlotInput").value = existing ? (existing.slot || "") : "";
+      document.getElementById("entryNotesInput").value = existing ? (existing.notes || "") : "";
+      document.getElementById("deleteEntryBtn").style.display = existing ? "inline-block" : "none";
+
+      dlg.showModal();
+    }
+
+    function compileWeeklyRows() {
+      const rows = [];
+      TABS.forEach(t => {
+        (state.data[t.id] || []).forEach(r => {
+          if (!r || r.deleted) return;
+          if (state.weekFilter && !(r.week || "").toLowerCase().includes(state.weekFilter.toLowerCase())) return;
+          rows.push({
+            tab: t.id,
+            id: r.id,
+            date: r.date || "",
+            user: r.user || "",
+            title: r.title || "",
+            status: r.status || "",
+            hours: Number(r.hours) || 0,
+            notes: r.notes || ""
           });
         });
+      });
+      return rows;
+    }
 
-        container.querySelectorAll("[data-logout-id]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.dataset.logoutId;
-            const row = (data.editorial || []).find((r) => r.id === id);
-            if (!row) return;
-            const isOwner = normalizeName(row.user) === normalizeName(getUserName());
-            if (!isOwner && !isAdminUnlocked()) {
-              showToast("Only the owner or an unlocked Admin can log out this suite.");
-              return;
-            }
-            const now = new Date();
-            row.endTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-            row.status = "COMPLETED / RETURNED";
-            row.ts = Date.now();
-            recordAudit(isOwner ? "LOGOUT_SUITE" : "OVERRIDE_LOGOUT", "editorial", row.id, `${row.title} (${row.user})`, isOwner ? "" : "Admin force logout");
-            saveLocalData();
-            renderAll();
-            showToast(`Logged out of ${row.title}`);
-          });
-        });
-      }
+    function toCsv(rows) {
+      if (!rows.length) return "tab,id,date,user,title,status,hours,notes\n";
+      const headers = Object.keys(rows[0]);
+      const escapeCell = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+      return [
+        headers.join(","),
+        ...rows.map(r => headers.map(h => escapeCell(r[h])).join(","))
+      ].join("\n");
+    }
 
-      function renderEntries() {
-        const list = document.getElementById("entriesList");
-        const rows = getVisibleRows(activeTab);
-        if (!rows.length) {
-          list.innerHTML = `<div class="bg-[#111827] border border-gray-800 rounded-xl p-8 text-center text-sm text-gray-400">No entries match the current filter and account scope.</div>`;
-          return;
-        }
-        list.innerHTML = rows.map((r) => {
-          const allowEdit = canManageRecord(r);
-          const owner = r.user || r.issuedTo || "Unknown";
-          const passSummary = isPassTab(activeTab)
-            ? `<div class="text-xs text-gray-400 mt-1">Pass ${escapeHtml(r.serialNo || "—")} • Items issued: ${(r.items || []).filter((i) => i.issued).length}, returned: ${(r.items || []).filter((i) => i.returned).length}</div>`
-            : `<div class="text-xs text-gray-400 mt-1">${escapeHtml([r.startTime && r.endTime ? `${r.startTime}–${r.endTime}` : r.startTime, r.condition, r.project, r.notes].filter(Boolean).join(" • "))}</div>`;
-          return `
-            <div class="bg-[#111827] border border-gray-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-semibold text-white">${escapeHtml(r.title || r.serialNo || "Entry")}</span>
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-200">${escapeHtml(r.status || "—")}</span>
-                </div>
-                <div class="text-xs text-gray-300 mt-1">${escapeHtml(r.date || "")} • ${escapeHtml(owner)}</div>
-                ${passSummary}
-              </div>
-              <div class="flex items-center gap-2">
-                ${allowEdit ? `<button type="button" data-edit-id="${r.id}" class="bg-gray-800 hover:bg-gray-700 text-white text-xs font-medium rounded-lg px-3 py-1.5 transition">Edit</button>` : ""}
-              </div>
-            </div>
-          `;
-        }).join("");
+    function downloadTextFile(filename, text, mime = "text/csv;charset=utf-8") {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
 
-        list.querySelectorAll("[data-edit-id]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const row = (data[activeTab] || []).find((r) => r.id === btn.dataset.editId);
-            if (!row || !canManageRecord(row)) {
-              showToast("You can only edit logs tied to your own account.");
-              return;
-            }
-            if (isPassTab(activeTab)) openPassModal(row);
-            else openEntryModal(row);
-          });
-        });
-      }
+    function downloadWeeklyReportCSV() {
+      const rows = compileWeeklyRows();
+      const csv = toCsv(rows);
+      const label = (state.weekFilter || state.dateFilter || "weekly").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      downloadTextFile(`jcctv-weekly-report-${label}.csv`, csv);
+      showToast(`Exported ${rows.length} weekly row(s)`);
+    }
 
-      function renderStatus() {
-        const adminTxt = isAdminUnlocked() ? "Admin unlocked" : "Standard account";
-        const scopeTxt = isAdminUnlocked() ? "all accounts visible" : `scoped to ${getUserName() || "no name"}`;
-        document.getElementById("syncStatusBar").textContent =
-          `${adminTxt} • ${scopeTxt} • ${lastSyncMessage} • ${pendingAuditEvents.length} queued audit event(s)`;
-      }
+    function bindEvents() {
+      document.getElementById("operatorNameInput").addEventListener("input", e => {
+        state.operator = e.target.value;
+        saveLocal();
+        render();
+      });
 
-      function renderAll() {
-        enforceAdminAccountConsistency(false);
-        updateAdminButton();
-        renderTabs();
-        renderKPIs();
-        renderEditorialBoard();
-        renderEntries();
-        renderStatus();
-      }
+      document.getElementById("dateFilterInput").addEventListener("change", e => {
+        state.dateFilter = e.target.value;
+        render();
+      });
 
-      function openEntryModal(row) {
-        if (!requireAccountName()) return;
-        const modal = document.getElementById("entryModal");
-        const admin = isAdminUnlocked();
-        document.getElementById("entryModalTitle").textContent = row ? "Edit Entry" : "New Entry";
-        document.getElementById("entryId").value = row ? row.id : "";
-        document.getElementById("entryDate").value = row ? row.date : document.getElementById("dateFilter").value || todayStr();
-        const userInput = document.getElementById("entryUser");
-        userInput.value = row ? row.user : getUserName();
-        userInput.readOnly = !admin;
-        document.getElementById("entryTitle").value = row ? row.title : "";
-        document.getElementById("entryStart").value = row ? row.startTime || "" : "";
-        document.getElementById("entryEnd").value = row ? row.endTime || "" : "";
-        document.getElementById("entryStatus").value = row ? row.status || "RUNNING / OUT" : "RUNNING / OUT";
-        document.getElementById("entryCondition").value = row ? row.condition || "" : "Working well";
-        document.getElementById("entryProject").value = row ? row.project || "" : "";
-        document.getElementById("entryPlatform").value = row ? row.platform || "" : "";
-        document.getElementById("entryStorage").value = row ? row.storage || "" : "";
-        document.getElementById("entryNotes").value = row ? row.notes || "" : "";
-        document.getElementById("deleteEntryBtn").classList.toggle("hidden", !row || !admin);
-        modal.classList.remove("hidden");
-      }
+      document.getElementById("weekFilterInput").addEventListener("input", e => {
+        state.weekFilter = e.target.value;
+        render();
+      });
 
-      function openPassModal(row) {
-        if (!requireAccountName()) return;
-        const modal = document.getElementById("passModal");
-        const admin = isAdminUnlocked();
-        document.getElementById("passModalTitle").textContent = row ? "Edit Gate Pass" : "New Gate Pass";
-        document.getElementById("passId").value = row ? row.id : "";
-        document.getElementById("passDate").value = row ? row.date : document.getElementById("dateFilter").value || todayStr();
-        document.getElementById("passSerial").value = row ? row.serialNo || "" : `JCC-${Date.now().toString().slice(-5)}`;
-        const issuedInput = document.getElementById("passIssuedTo");
-        issuedInput.value = row ? row.issuedTo || row.user : getUserName();
-        issuedInput.readOnly = !admin;
-        document.getElementById("passPurpose").value = row ? row.purpose || "" : "";
-        document.getElementById("passStatus").value = row ? row.status || "RUNNING" : "RUNNING";
+      document.getElementById("newEntryBtn").addEventListener("click", () => openEntryModal(null));
+      document.getElementById("closeEntryDialogBtn").addEventListener("click", () => document.getElementById("entryDialog").close());
 
-        const existingMap = new Map((row && row.items ? row.items : []).map((it) => [it.name, it]));
-        document.getElementById("passItemsContainer").innerHTML = INVENTORY_ITEMS.map((name, idx) => {
-          const it = existingMap.get(name) || { name, issued: false, returned: false, qty: 1 };
-          return `
-            <div class="flex items-center justify-between gap-2 text-xs bg-[#0b0f19] border border-gray-800 rounded-lg px-2.5 py-1.5">
-              <span class="text-gray-200 truncate">${escapeHtml(name)}</span>
-              <div class="flex items-center gap-3 shrink-0">
-                <label class="flex items-center gap-1"><input type="checkbox" data-issued="${idx}" ${it.issued ? "checked" : ""} /> Out</label>
-                <label class="flex items-center gap-1"><input type="checkbox" data-returned="${idx}" ${it.returned ? "checked" : ""} /> Back</label>
-                <input type="number" min="1" value="${it.qty || 1}" data-qty="${idx}" class="w-12 bg-[#111827] border border-gray-700 rounded px-1 py-0.5 text-right" />
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        document.getElementById("deletePassBtn").classList.toggle("hidden", !row || !admin);
-        modal.classList.remove("hidden");
-      }
-
-      function compileWeeklyPerUserReport(weekStr, userFilter, teamFilter) {
-        const range = weekRangeFromIsoWeek(weekStr);
-        const targetTabs = teamFilter === "__ALL_TEAMS__" ? TABS : TABS.filter((t) => t.id === teamFilter);
-        const teamLabel = teamFilter === "__ALL_TEAMS__" ? "All teams (combined)" : (TABS.find((t) => t.id === teamFilter) || {}).label || teamFilter;
-        const usersMap = new Map();
-
-        TABS.forEach((t) => {
-          (data[t.id] || []).filter((r) => !r.deleted && r.date >= range.start && r.date <= range.end).forEach((r) => {
-            const owner = normalizeName(r.user || r.issuedTo || "UNKNOWN");
-            if (!usersMap.has(owner)) {
-              usersMap.set(owner, {
-                user: owner,
-                totalEntries: 0,
-                editedShows: 0,
-                editorialHours: 0,
-                servicesShot: 0,
-                equipmentHandled: 0,
-                openPasses: 0,
-                openChallenges: 0,
-                sections: {}
-              });
-            }
-            const u = usersMap.get(owner);
-            if (!u.sections[t.id]) u.sections[t.id] = [];
-            u.sections[t.id].push(r);
-            u.totalEntries += 1;
-            if (t.id === "editorial") {
-              u.editedShows += 1;
-              u.editorialHours += calcHours(r.startTime, r.endTime);
-            }
-            if (t.id === "church") u.servicesShot += 1;
-            if (isPassTab(t.id)) {
-              const issuedItems = (r.items || []).filter((it) => it.issued);
-              u.equipmentHandled += issuedItems.reduce((s, it) => s + (Number(it.qty) || 1), 0);
-              if (r.status === "RUNNING" || issuedItems.some((it) => !it.returned)) u.openPasses += 1;
-            }
-            if (t.id === "issues" && String(r.status || "").includes("OPEN")) u.openChallenges += 1;
-          });
-        });
-
-        const filteredUsers = Array.from(usersMap.values())
-          .filter((u) => userFilter === "__ALL__" || u.user === normalizeName(userFilter))
-          .sort((a, b) => a.user.localeCompare(b.user));
-
-        return { range, targetTabs, teamLabel, filteredUsers };
-      }
-
-      function formatReportText(report) {
-        const lines = [
-          `JCC TV Team Equipment E-Log — Weekly Report`,
-          `Team: ${report.teamLabel} | Week: ${report.range.label} (${report.range.start} to ${report.range.end})`,
-          ""
-        ];
-        if (!report.filteredUsers.length) {
-          lines.push("No entries found for this week/account/section selection.");
-          return lines.join("\n");
-        }
-        report.filteredUsers.forEach((u) => {
-          lines.push(`Account: ${u.user}`);
-          lines.push(`  Logs: ${u.totalEntries} | Edited shows: ${u.editedShows} (${u.editorialHours.toFixed(1)}h) | Services shot: ${u.servicesShot} | Equipment handled: ${u.equipmentHandled} | Open passes: ${u.openPasses} | Open challenges: ${u.openChallenges}`);
-          report.targetTabs.forEach((t) => {
-            const rows = u.sections[t.id] || [];
-            if (!rows.length) return;
-            lines.push(`  [${t.label}] (${rows.length})`);
-            rows.forEach((r) => {
-              lines.push(`    - ${r.date} | ${r.title || r.serialNo || "Entry"} | ${r.status || ""}`);
-            });
-          });
-          lines.push("");
-        });
-        return lines.join("\n");
-      }
-
-      function crc32(bytes) {
-        let crc = 0xffffffff;
-        for (let i = 0; i < bytes.length; i++) {
-          crc ^= bytes[i];
-          for (let j = 0; j < 8; j++) {
-            crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-          }
-        }
-        return (crc ^ 0xffffffff) >>> 0;
-      }
-
-      function buildZipStore(files) {
-        const enc = new TextEncoder();
-        const localParts = [];
-        const centralParts = [];
-        let offset = 0;
-        const dosTime = ((22 << 11) | (35 << 5)) & 0xffff;
-        const dosDate = (((2026 - 1980) << 9) | (12 << 5) | 20) & 0xffff;
-        files.forEach((f) => {
-          const nameBytes = enc.encode(f.name);
-          const dataBytes = enc.encode(f.data);
-          const crc = crc32(dataBytes);
-          const localHeader = new Uint8Array(30 + nameBytes.length);
-          const lv = new DataView(localHeader.buffer);
-          lv.setUint32(0, 0x04034b50, true);
-          lv.setUint16(4, 20, true);
-          lv.setUint16(6, 0x0800, true);
-          lv.setUint16(8, 0, true);
-          lv.setUint16(10, dosTime, true);
-          lv.setUint16(12, dosDate, true);
-          lv.setUint32(14, crc, true);
-          lv.setUint32(18, dataBytes.length, true);
-          lv.setUint32(22, dataBytes.length, true);
-          lv.setUint16(26, nameBytes.length, true);
-          lv.setUint16(28, 0, true);
-          localHeader.set(nameBytes, 30);
-          localParts.push(localHeader, dataBytes);
-
-          const cenHeader = new Uint8Array(46 + nameBytes.length);
-          const cv = new DataView(cenHeader.buffer);
-          cv.setUint32(0, 0x02014b50, true);
-          cv.setUint16(4, 20, true);
-          cv.setUint16(6, 20, true);
-          cv.setUint16(8, 0x0800, true);
-          cv.setUint16(10, 0, true);
-          cv.setUint16(12, dosTime, true);
-          cv.setUint16(14, dosDate, true);
-          cv.setUint32(16, crc, true);
-          cv.setUint32(20, dataBytes.length, true);
-          cv.setUint32(24, dataBytes.length, true);
-          cv.setUint16(28, nameBytes.length, true);
-          cv.setUint16(30, 0, true);
-          cv.setUint16(32, 0, true);
-          cv.setUint16(34, 0, true);
-          cv.setUint16(36, 0, true);
-          cv.setUint32(38, 0, true);
-          cv.setUint32(42, offset, true);
-          cenHeader.set(nameBytes, 46);
-          centralParts.push(cenHeader);
-          offset += localHeader.length + dataBytes.length;
-        });
-        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
-        const eocd = new Uint8Array(22);
-        const ev = new DataView(eocd.buffer);
-        ev.setUint32(0, 0x06054b50, true);
-        ev.setUint16(4, 0, true);
-        ev.setUint16(6, 0, true);
-        ev.setUint16(8, files.length, true);
-        ev.setUint16(10, files.length, true);
-        ev.setUint32(12, centralSize, true);
-        ev.setUint32(16, offset, true);
-        ev.setUint16(20, 0, true);
-        return new Blob([...localParts, ...centralParts, eocd], {
-          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        });
-      }
-
-      function xmlEscape(s) {
-        return String(s || "")
-          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function escapeHtml(s) {
-        return xmlEscape(s);
-      }
-
-      function downloadDocxReport(weekVal, userVal, teamVal) {
-        const admin = isAdminUnlocked();
-        const currentUserKey = normalizeName(getUserName());
-        if (!admin && (!currentUserKey || currentUserKey === "UNKNOWN")) {
-          showToast("Enter your name at the top first to download your weekly DOCX.");
-          document.getElementById("userNameInput").focus();
-          return;
-        }
-        const report = compileWeeklyPerUserReport(weekVal, userVal, teamVal);
-        const paras = [];
-        const addPara = (text, bold, size) => {
-          const rPr = `${bold ? "<w:b/>" : ""}${size ? `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>` : ""}`;
-          paras.push(`<w:p><w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`);
+      document.getElementById("entryForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("entryIdInput").value || ("row_" + Date.now());
+        const arr = state.data[state.activeTab];
+        const idx = arr.findIndex(r => r.id === id);
+        const row = {
+          id,
+          ts: Date.now(),
+          title: document.getElementById("entryTitleInput").value.trim(),
+          user: document.getElementById("entryUserInput").value.trim(),
+          date: document.getElementById("entryDateInput").value,
+          status: document.getElementById("entryStatusInput").value,
+          hours: Number(document.getElementById("entryHoursInput").value) || 0,
+          slot: document.getElementById("entrySlotInput").value.trim(),
+          notes: document.getElementById("entryNotesInput").value.trim()
         };
-        addPara("JCC TV Team Equipment E-Log — Weekly Compiled Report", true, 32);
-        addPara(`Team: ${report.teamLabel} | Week: ${report.range.label} (${report.range.start} to ${report.range.end}) | Generated by: ${getUserName()}`, false, 20);
-        addPara("", false, 20);
-        if (!report.filteredUsers.length) {
-          addPara("No entries found for this week/team/user selection.", false, 22);
+        if (idx >= 0) {
+          arr[idx] = Object.assign({}, arr[idx], row);
+          queueAuditEvent("UPDATE", state.activeTab, id, row.title);
         } else {
-          report.filteredUsers.forEach((u) => {
-            addPara(`Account: ${u.user}`, true, 26);
-            addPara(`Summary: ${u.totalEntries} logs | ${u.editedShows} edited shows (${u.editorialHours.toFixed(1)}h) | ${u.servicesShot} services shot | ${u.equipmentHandled} equipment handled | ${u.openPasses} open passes | ${u.openChallenges} open challenges`, false, 20);
-            report.targetTabs.forEach((t) => {
-              const rows = u.sections[t.id] || [];
-              if (!rows.length) return;
-              addPara(`  ${t.label} (${rows.length})`, true, 22);
-              rows.forEach((r) => {
-                if (isPassTab(t.id)) {
-                  const issuedItems = (r.items || []).filter((it) => it.issued);
-                  const returnedCount = (r.items || []).filter((it) => it.returned).length;
-                  const itemNames = issuedItems.map((it) => `${it.name} x${it.qty || 1}`).join(", ");
-                  addPara(`    - ${r.date} | Pass ${r.serialNo || "—"} | To: ${r.issuedTo || r.purpose || "—"} | Issued: ${issuedItems.length}, Returned: ${returnedCount} | Status: ${r.status || "RUNNING"}${itemNames ? ` | Items: ${itemNames}` : ""}`, false, 19);
-                } else {
-                  const hrs = t.id === "editorial" ? ` (${calcHours(r.startTime, r.endTime).toFixed(1)}h)` : "";
-                  const extra = [r.project, r.platform, r.location, r.condition, r.notes].filter(Boolean).join(" | ");
-                  addPara(`    - ${r.date} | ${r.title}${hrs} | ${r.status || "—"}${extra ? ` | ${extra}` : ""}`, false, 19);
-                }
-              });
-            });
-            addPara("", false, 20);
-          });
+          arr.push(row);
+          queueAuditEvent("CREATE", state.activeTab, id, row.title);
         }
-        const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
-</Types>`;
-        const rels = `<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-</Relationships>`;
-        const docRels = `<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`;
-        const docXml = `<?xml version="1.0" encoding="UTF-8"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>${paras.join("")}<w:sectPr/></w:body>
-</w:document>`;
-        const blob = buildZipStore([
-          { name: "[Content_Types].xml", data: contentTypes },
-          { name: "_rels/.rels", data: rels },
-          { name: "word/_rels/document.xml.rels", data: docRels },
-          { name: "word/document.xml", data: docXml }
-        ]);
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        const teamSlug = teamVal === "__ALL_TEAMS__" ? "combined_teams" : teamVal;
-        const userSlug = userVal === "__ALL__" ? "all_users" : userVal;
-        a.download = `jcctv_weekly_${teamSlug}_${report.range.label}_${userSlug}.docx`;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, 1500);
-        showToast("Weekly DOCX report downloaded");
-      }
+        saveLocal();
+        document.getElementById("entryDialog").close();
+        render();
+        showToast("Entry saved");
+      });
 
-      function downloadCSV() {
-        const rows = getVisibleRows(activeTab);
-        const headers = ["id", "date", "user", "title", "status", "startTime", "endTime", "condition", "project", "notes"];
-        const csv = [headers.join(",")].concat(
-          rows.map((r) => headers.map((h) => `"${String(r[h] || "").replace(/"/g, '""')}"`).join(","))
-        ).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `jcctv_${activeTab}_${todayStr()}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
+      document.getElementById("deleteEntryBtn").addEventListener("click", () => {
+        if (!isAdminUnlocked()) {
+          showToast("Unlock Admin to soft-delete entries");
+          return;
+        }
+        const id = document.getElementById("entryIdInput").value;
+        const row = (state.data[state.activeTab] || []).find(r => r.id === id);
+        if (!row) return;
+        row.deleted = true;
+        row.deletedBy = state.operator || "Admin";
+        row.deletedAt = new Date().toISOString();
+        row.ts = Date.now();
+        queueAuditEvent("DELETE", state.activeTab, id, row.title);
+        saveLocal();
+        document.getElementById("entryDialog").close();
+        render();
+        showToast("Entry soft-deleted");
+      });
 
-      function downloadWeeklyReportCSV(weekVal, userVal, teamVal) {
-        const report = compileWeeklyPerUserReport(weekVal, userVal, teamVal);
-        const headers = ["week", "account", "team", "date", "title_or_serial", "status", "hours", "summary"];
-        const lines = [headers.join(",")];
-        report.filteredUsers.forEach((u) => {
-          report.targetTabs.forEach((t) => {
-            (u.sections[t.id] || []).forEach((r) => {
-              const hrs = t.id === "editorial" ? calcHours(r.startTime, r.endTime).toFixed(1) : "";
-              const title = r.title || r.serialNo || "Entry";
-              const summary = isPassTab(t.id)
-                ? `Issued: ${(r.items || []).filter((i) => i.issued).length}, Returned: ${(r.items || []).filter((i) => i.returned).length}`
-                : [r.condition, r.project, r.notes].filter(Boolean).join(" | ");
-              const rowVals = [report.range.label, u.user, t.label, r.date || "", title, r.status || "", hrs, summary];
-              lines.push(rowVals.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
-            });
+      // Admin dialog
+      document.getElementById("adminToggleBtn").addEventListener("click", () => {
+        document.getElementById("adminPinInput").value = state.adminPin || "";
+        document.getElementById("adminDialog").showModal();
+      });
+      document.getElementById("closeAdminDialogBtn").addEventListener("click", () => document.getElementById("adminDialog").close());
+      document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+        const pin = document.getElementById("adminPinInput").value.trim();
+        if (pin.length < 4) {
+          showToast("Enter at least 4 characters for Admin PIN");
+          return;
+        }
+        state.adminPin = pin;
+        localStorage.setItem(ADMIN_PIN_KEY, pin);
+        document.getElementById("adminDialog").close();
+        render();
+        showToast("Admin mode unlocked");
+      });
+      document.getElementById("lockAdminBtn").addEventListener("click", () => {
+        state.adminPin = "";
+        localStorage.removeItem(ADMIN_PIN_KEY);
+        document.getElementById("adminDialog").close();
+        render();
+        showToast("Admin mode locked");
+      });
+      document.getElementById("restoreDeletedBtn").addEventListener("click", () => {
+        if (!isAdminUnlocked()) {
+          showToast("Admin PIN required");
+          return;
+        }
+        let restored = 0;
+        TABS.forEach(t => {
+          (state.data[t.id] || []).forEach(r => {
+            if (r && r.deleted) {
+              delete r.deleted;
+              delete r.deletedBy;
+              delete r.deletedAt;
+              r.ts = Date.now();
+              restored++;
+            }
           });
         });
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        const teamSlug = teamVal === "__ALL_TEAMS__" ? "combined_teams" : teamVal;
-        const userSlug = userVal === "__ALL__" ? "all_users" : userVal;
-        a.download = `jcctv_weekly_${teamSlug}_${report.range.label}_${userSlug}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Weekly CSV report downloaded");
-      }
+        saveLocal();
+        render();
+        showToast(`Restored ${restored} row(s)`);
+      });
 
-      function init() {
-        data = loadLocalData();
-        const dateFilter = document.getElementById("dateFilter");
-        const weekFilter = document.getElementById("weekFilter");
-        const userInput = document.getElementById("userNameInput");
+      // Sync & JSON dialog
+      document.getElementById("syncModalBtn").addEventListener("click", () => {
+        const input = document.getElementById("syncUrlInput");
+        input.value = getSyncUrl();
+        input.disabled = !isAdminUnlocked();
+        document.getElementById("jsonSnapshotArea").value = JSON.stringify(state.data, null, 2);
+        document.getElementById("syncDialog").showModal();
+      });
+      document.getElementById("closeSyncDialogBtn").addEventListener("click", () => document.getElementById("syncDialog").close());
 
-        dateFilter.value = todayStr();
-        weekFilter.value = isoWeekFromDateStr(dateFilter.value);
-        userInput.value = localStorage.getItem(STORAGE_USER_KEY) || "";
+      document.getElementById("saveSyncUrlBtn").addEventListener("click", () => {
+        if (!isAdminUnlocked()) {
+          showToast("Admin required to change Sync URL");
+          return;
+        }
+        const val = document.getElementById("syncUrlInput").value.trim();
+        localStorage.setItem(SYNC_URL_KEY, val);
+        render();
+        showToast("Sync URL saved");
+      });
 
-        const handleNameChange = () => {
-          localStorage.setItem(STORAGE_USER_KEY, userInput.value.trim());
-          enforceAdminAccountConsistency(true);
-          renderAll();
-        };
-        userInput.addEventListener("input", handleNameChange);
-        userInput.addEventListener("change", handleNameChange);
+      document.getElementById("resetSyncUrlBtn").addEventListener("click", () => {
+        if (!isAdminUnlocked()) {
+          showToast("Admin required to reset Sync URL");
+          return;
+        }
+        localStorage.setItem(SYNC_URL_KEY, DEFAULT_SYNC_URL);
+        document.getElementById("syncUrlInput").value = DEFAULT_SYNC_URL;
+        render();
+        showToast("Reset to default URL");
+      });
 
-        document.getElementById("shareLinkBtn").addEventListener("click", () => {
-          const tmp = document.createElement("textarea");
-          tmp.value = window.location.href;
-          document.body.appendChild(tmp);
-          tmp.select();
-          document.execCommand("copy");
-          document.body.removeChild(tmp);
-          showToast("Link copied");
-        });
+      document.getElementById("testSheetGetBtn").addEventListener("click", async () => {
+        try {
+          const payload = await testSheetGet();
+          const remoteData = (payload && payload.data && typeof payload.data === "object") ? payload.data : payload;
+          if (remoteData && typeof remoteData === "object") {
+            state.data = mergeDatasets(state.data, remoteData);
+            state.lastSyncedAt = new Date().toLocaleTimeString();
+            saveLocal();
+            document.getElementById("jsonSnapshotArea").value = JSON.stringify(state.data, null, 2);
+            render();
+          }
+          showToast("Sheet GET OK — merged latest logs");
+        } catch (err) {
+          showSyncError("Sheet GET failed", err);
+        }
+      });
 
-        // Admin modal
-        document.getElementById("adminToggleBtn").addEventListener("click", () => {
-          document.getElementById("adminPinInput").value = "";
-          document.getElementById("newAdminPinInput").value = "";
-          document.getElementById("adminModal").classList.remove("hidden");
-        });
-        document.getElementById("closeAdminModal").addEventListener("click", () => document.getElementById("adminModal").classList.add("hidden"));
-        document.getElementById("unlockAdminBtn").addEventListener("click", () => {
-          const currentUser = normalizeName(getUserName());
-          if (!isAuthorizedAdminAccount(currentUser)) {
-            showToast("Only the SIMON account can unlock Admin mode.");
-            return;
-          }
-          const pin = document.getElementById("adminPinInput").value.trim();
-          if (pin !== getAdminPin()) {
-            showToast("Incorrect Admin PIN.");
-            return;
-          }
-          sessionStorage.setItem(STORAGE_ADMIN_UNLOCKED_KEY, "1");
-          sessionStorage.setItem(STORAGE_ADMIN_OWNER_KEY, currentUser);
-          document.getElementById("adminModal").classList.add("hidden");
-          renderAll();
-          showToast("Admin mode unlocked");
-        });
-        document.getElementById("lockAdminBtn").addEventListener("click", () => {
-          sessionStorage.removeItem(STORAGE_ADMIN_UNLOCKED_KEY);
-          sessionStorage.removeItem(STORAGE_ADMIN_OWNER_KEY);
-          document.getElementById("adminModal").classList.add("hidden");
-          renderAll();
-          showToast("Admin mode locked");
-        });
-        document.getElementById("updateAdminPinBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Unlock Admin first.");
-          const nextPin = document.getElementById("newAdminPinInput").value.trim();
-          if (nextPin.length < 4) return showToast("PIN must be at least 4 characters.");
-          localStorage.setItem(STORAGE_ADMIN_PIN_KEY, nextPin);
-          showToast("Admin PIN updated");
-        });
-        document.getElementById("restoreDeletedBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Unlock Admin first.");
-          let count = 0;
-          TABS.forEach((t) => (data[t.id] || []).forEach((r) => {
-            if (r.deleted) {
-              delete r.deleted;
-              r.ts = Date.now();
-              count += 1;
-            }
-          }));
-          saveLocalData();
-          renderAll();
-          showToast(`Restored ${count} row(s)`);
-        });
+      document.getElementById("pushSheetBtn").addEventListener("click", async () => {
+        try {
+          const res = await pushToSheet({
+            updatedAt: new Date().toISOString(),
+            data: state.data,
+            auditEvents: state.auditQueue,
+            adminPin: state.adminPin || ""
+          });
+          state.auditQueue = [];
+          state.lastSyncedAt = new Date().toLocaleTimeString();
+          saveLocal();
+          render();
+          showToast(res && res.warning ? res.warning : "Pushed to Google Sheets");
+        } catch (err) {
+          showSyncError("Push failed", err);
+        }
+      });
 
-        // Entry & Pass modals
-        document.getElementById("newEntryBtn").addEventListener("click", () => {
-          if (isPassTab(activeTab)) openPassModal(null);
-          else openEntryModal(null);
-        });
-        document.getElementById("closeEntryModal").addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden"));
-        document.getElementById("cancelEntryBtn").addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden"));
-        document.getElementById("entryForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const id = document.getElementById("entryId").value;
-          const existing = (data[activeTab] || []).find((r) => r.id === id);
-          if (existing && !canManageRecord(existing)) {
-            showToast("You cannot modify another account's log.");
-            return;
-          }
-          const row = {
-            id: id || `${activeTab}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            date: document.getElementById("entryDate").value,
-            user: isAdminUnlocked() ? document.getElementById("entryUser").value.trim() : (existing ? existing.user : getUserName()),
-            title: document.getElementById("entryTitle").value.trim(),
-            startTime: document.getElementById("entryStart").value,
-            endTime: document.getElementById("entryEnd").value,
-            status: document.getElementById("entryStatus").value,
-            condition: document.getElementById("entryCondition").value.trim(),
-            project: document.getElementById("entryProject").value.trim(),
-            platform: document.getElementById("entryPlatform").value.trim(),
-            storage: document.getElementById("entryStorage").value.trim(),
-            notes: document.getElementById("entryNotes").value.trim(),
-            ts: Date.now()
-          };
-          if (existing) {
-            data[activeTab] = data[activeTab].map((r) => (r.id === id ? row : r));
-            recordAudit("UPDATE", activeTab, row.id, row.title, "");
-          } else {
-            data[activeTab].unshift(row);
-            recordAudit("CREATE", activeTab, row.id, row.title, "");
-          }
-          saveLocalData();
-          document.getElementById("entryModal").classList.add("hidden");
-          renderAll();
-          showToast("Entry saved");
-        });
-        document.getElementById("deleteEntryBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Admin required to delete.");
-          const id = document.getElementById("entryId").value;
-          const row = (data[activeTab] || []).find((r) => r.id === id);
-          if (row) {
-            row.deleted = true;
-            row.ts = Date.now();
-            recordAudit("DELETE", activeTab, row.id, row.title, "Admin delete");
-            saveLocalData();
-          }
-          document.getElementById("entryModal").classList.add("hidden");
-          renderAll();
-          showToast("Entry soft-deleted");
-        });
-
-        document.getElementById("closePassModal").addEventListener("click", () => document.getElementById("passModal").classList.add("hidden"));
-        document.getElementById("cancelPassBtn").addEventListener("click", () => document.getElementById("passModal").classList.add("hidden"));
-        document.getElementById("passForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const id = document.getElementById("passId").value;
-          const existing = (data[activeTab] || []).find((r) => r.id === id);
-          if (existing && !canManageRecord(existing)) {
-            showToast("You cannot modify another account's gate pass.");
-            return;
-          }
-          const items = INVENTORY_ITEMS.map((name, idx) => ({
-            name,
-            issued: document.querySelector(`[data-issued="${idx}"]`).checked,
-            returned: document.querySelector(`[data-returned="${idx}"]`).checked,
-            qty: Number(document.querySelector(`[data-qty="${idx}"]`).value) || 1
-          }));
-          const row = {
-            id: id || `pass_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            date: document.getElementById("passDate").value,
-            serialNo: document.getElementById("passSerial").value.trim(),
-            issuedTo: isAdminUnlocked() ? document.getElementById("passIssuedTo").value.trim() : (existing ? existing.issuedTo : getUserName()),
-            user: isAdminUnlocked() ? document.getElementById("passIssuedTo").value.trim() : (existing ? existing.user : getUserName()),
-            purpose: document.getElementById("passPurpose").value.trim(),
-            status: document.getElementById("passStatus").value,
-            items,
-            ts: Date.now()
-          };
-          if (existing) {
-            data[activeTab] = data[activeTab].map((r) => (r.id === id ? row : r));
-            recordAudit("UPDATE_PASS", activeTab, row.id, row.serialNo, "");
-          } else {
-            data[activeTab].unshift(row);
-            recordAudit("CREATE_PASS", activeTab, row.id, row.serialNo, "");
-          }
-          saveLocalData();
-          document.getElementById("passModal").classList.add("hidden");
-          renderAll();
-          showToast("Gate pass saved");
-        });
-        document.getElementById("deletePassBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Admin required to delete.");
-          const id = document.getElementById("passId").value;
-          const row = (data[activeTab] || []).find((r) => r.id === id);
-          if (row) {
-            row.deleted = true;
-            row.ts = Date.now();
-            recordAudit("DELETE_PASS", activeTab, row.id, row.serialNo, "Admin delete");
-            saveLocalData();
-          }
-          document.getElementById("passModal").classList.add("hidden");
-          renderAll();
-          showToast("Gate pass soft-deleted");
-        });
-
-        // Sync / JSON modal
-        document.getElementById("syncModalBtn").addEventListener("click", () => {
-          document.getElementById("syncUrlInput").value = getSyncUrl();
-          document.getElementById("jsonBox").value = JSON.stringify(data, null, 2);
-          document.getElementById("syncModal").classList.remove("hidden");
-        });
-        document.getElementById("closeSyncModal").addEventListener("click", () => document.getElementById("syncModal").classList.add("hidden"));
-        document.getElementById("saveSyncUrlBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Admin required to change Sync URL.");
-          localStorage.setItem(STORAGE_SYNC_KEY, document.getElementById("syncUrlInput").value.trim());
-          showToast("Sync URL saved");
-        });
-        document.getElementById("resetSyncUrlBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Admin required to reset Sync URL.");
-          localStorage.removeItem(STORAGE_SYNC_KEY);
-          document.getElementById("syncUrlInput").value = DEFAULT_SYNC_URL;
-          showToast("Reset to default Sync URL");
-        });
-        document.getElementById("copyJsonBtn").addEventListener("click", () => {
-          const box = document.getElementById("jsonBox");
-          box.select();
-          document.execCommand("copy");
+      document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+        const text = document.getElementById("jsonSnapshotArea").value;
+        try {
+          await navigator.clipboard.writeText(text);
           showToast("JSON copied");
-        });
-        document.getElementById("importJsonBtn").addEventListener("click", () => {
-          if (!isAdminUnlocked()) return showToast("Admin required to import JSON.");
-          try {
-            const parsed = JSON.parse(document.getElementById("jsonBox").value);
-            data = Object.assign(createEmptyData(), parsed);
-            saveLocalData();
-            renderAll();
-            showToast("JSON imported");
-          } catch (e) {
-            showToast("Invalid JSON");
-          }
-        });
-        document.getElementById("testSyncGetBtn").addEventListener("click", async () => {
-          try {
-            const res = await fetch(getSyncUrl());
-            const remote = await res.json();
-            if (remote && typeof remote === "object") {
-              TABS.forEach((t) => {
-                if (Array.isArray(remote[t.id])) {
-                  const map = new Map((data[t.id] || []).map((r) => [r.id, r]));
-                  remote[t.id].forEach((r) => {
-                    const prev = map.get(r.id);
-                    if (!prev || (r.ts || 0) >= (prev.ts || 0)) map.set(r.id, Object.assign({}, prev, r));
-                  });
-                  data[t.id] = Array.from(map.values());
-                }
-              });
-              saveLocalData();
-              lastSyncMessage = `Synced ${new Date().toLocaleTimeString()}`;
-              renderAll();
-              showToast("Pulled latest data from Sheet");
-            }
-          } catch (e) {
-            showToast("Sheet GET failed");
-          }
-        });
-        document.getElementById("pushNowBtn").addEventListener("click", async () => {
-          try {
-            const payload = {
-              updatedAt: new Date().toISOString(),
-              data,
-              auditEvents: pendingAuditEvents,
-              adminPin: isAdminUnlocked() ? getAdminPin() : ""
-            };
-            const res = await fetch(getSyncUrl(), { method: "POST", body: JSON.stringify(payload) });
-            const out = await res.json();
-            if (out && out.ok) {
-              pendingAuditEvents = [];
-              lastSyncMessage = `Pushed ${new Date().toLocaleTimeString()}`;
-              renderAll();
-              showToast("Pushed to Google Sheets");
-            } else {
-              showToast("Sync rejected by server");
-            }
-          } catch (e) {
-            showToast("Push failed");
-          }
-        });
+        } catch (_) {
+          showToast("Copy failed — select and copy manually");
+        }
+      });
 
-        // Filters & Weekly report
-        dateFilter.addEventListener("change", () => {
-          weekFilter.value = isoWeekFromDateStr(dateFilter.value);
-          renderAll();
-        });
-        weekFilter.addEventListener("change", renderAll);
-        document.getElementById("scopeFilter").addEventListener("change", renderAll);
-        document.getElementById("downloadCsvBtn").addEventListener("click", downloadCSV);
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        if (!isAdminUnlocked()) {
+          showToast("Admin required to import JSON");
+          return;
+        }
+        const raw = document.getElementById("jsonSnapshotArea").value;
+        const parsed = safeJsonParse(raw, null);
+        if (!parsed || typeof parsed !== "object") {
+          showToast("Invalid JSON");
+          return;
+        }
+        state.data = mergeDatasets(createEmptyData(), parsed);
+        queueAuditEvent("IMPORT", "all", "", "Imported JSON snapshot");
+        saveLocal();
+        render();
+        showToast("JSON imported");
+      });
 
-        document.getElementById("toolbarDocxBtn").addEventListener("click", () => {
-          const admin = isAdminUnlocked();
-          const currentUserKey = normalizeName(getUserName());
-          const weekVal = weekFilter.value || isoWeekFromDateStr(dateFilter.value);
-          downloadDocxReport(weekVal, admin ? "__ALL__" : currentUserKey, "__ALL_TEAMS__");
-        });
+      // Exports & Share
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        downloadTextFile(`jcctv-${state.activeTab}-${state.dateFilter || "all"}.csv`, toCsv(visibleRows(state.activeTab)));
+        showToast("CSV downloaded");
+      });
 
-        document.getElementById("weeklyReportBtn").addEventListener("click", () => {
-          document.getElementById("reportWeekInput").value = weekFilter.value || isoWeekFromDateStr(dateFilter.value);
-          populateReportUsers();
-          const report = compileWeeklyPerUserReport(
-            document.getElementById("reportWeekInput").value,
-            document.getElementById("reportUserSelect").value,
-            document.getElementById("reportTeamSelect").value
-          );
-          document.getElementById("reportPreview").textContent = formatReportText(report);
-          document.getElementById("weeklyReportModal").classList.remove("hidden");
-        });
-        document.getElementById("closeWeeklyReportModal").addEventListener("click", () => document.getElementById("weeklyReportModal").classList.add("hidden"));
-        document.getElementById("generateReportBtn").addEventListener("click", () => {
-          const report = compileWeeklyPerUserReport(
-            document.getElementById("reportWeekInput").value,
-            document.getElementById("reportUserSelect").value,
-            document.getElementById("reportTeamSelect").value
-          );
-          document.getElementById("reportPreview").textContent = formatReportText(report);
-        });
-        document.getElementById("downloadReportDocxBtn").addEventListener("click", () => {
-          downloadDocxReport(
-            document.getElementById("reportWeekInput").value,
-            document.getElementById("reportUserSelect").value,
-            document.getElementById("reportTeamSelect").value
-          );
-        });
-        document.getElementById("downloadReportCsvBtn").addEventListener("click", () => {
-          downloadWeeklyReportCSV(
-            document.getElementById("reportWeekInput").value,
-            document.getElementById("reportUserSelect").value,
-            document.getElementById("reportTeamSelect").value
-          );
-        });
-        document.getElementById("copyReportBtn").addEventListener("click", () => {
-          const txt = document.getElementById("reportPreview").textContent;
-          const tmp = document.createElement("textarea");
-          tmp.value = txt;
-          document.body.appendChild(tmp);
-          tmp.select();
-          document.execCommand("copy");
-          document.body.removeChild(tmp);
-          showToast("Report summary copied");
-        });
+      document.getElementById("weeklyReportBtn").addEventListener("click", () => {
+        const rows = compileWeeklyRows();
+        const totalHours = rows.reduce((s, r) => s + r.hours, 0);
+        document.getElementById("reportSummaryText").textContent =
+          `Compiled ${rows.length} record(s) • Total hours: ${totalHours.toFixed(1)}`;
+        document.getElementById("reportPreviewArea").value = JSON.stringify(rows, null, 2);
+        document.getElementById("reportDialog").showModal();
+      });
+      document.getElementById("closeReportDialogBtn").addEventListener("click", () => document.getElementById("reportDialog").close());
+      document.getElementById("downloadReportCsvBtn").addEventListener("click", downloadWeeklyReportCSV);
 
-        renderAll();
-      }
+      document.getElementById("shareLinkBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast("Share link copied");
+        } catch (_) {
+          showToast(window.location.href);
+        }
+      });
+    }
 
-      document.addEventListener("DOMContentLoaded", init);
-    })();
+    function init() {
+      loadLocal();
+      bindEvents();
+      render();
+    }
+
+    init();
   </script>
 </body>
 </html>
