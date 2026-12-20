@@ -690,6 +690,21 @@
         return normalizeName(r.user) === me;
       }
 
+      function canEditRecord(tabId, r) {
+        if (isAdminUnlocked()) return true;
+        return isOwnedByCurrentUser(tabId, r);
+      }
+
+      function requireAccountName(actionLabel) {
+        const me = normalizeName(getUserName());
+        if (!me || me === "unknown") {
+          showToast(`Enter your name at the top first to ${actionLabel}.`);
+          document.getElementById("userNameInput").focus();
+          return false;
+        }
+        return true;
+      }
+
       function isAdminUnlocked() {
         return sessionStorage.getItem(STORAGE_ADMIN_UNLOCKED_KEY) === "1";
       }
@@ -990,8 +1005,8 @@
           btn.addEventListener("click", () => {
             const row = (data[activeTab] || []).find((x) => x.id === btn.dataset.editRow);
             if (!row) return;
-            if (activeTab === "editorial" && row.status === "RUNNING" && normalizeName(row.user) !== normalizeName(getUserName()) && !isAdminUnlocked()) {
-              showToast(`Locked: ${row.user} owns this session. Unlock Admin to override.`);
+            if (!canEditRecord(activeTab, row)) {
+              showToast(`Locked: ${row.user || "another user"} owns this log. Unlock Admin to override.`);
               openAdminModal();
               return;
             }
@@ -1004,7 +1019,13 @@
         list.querySelectorAll("[data-edit-gp]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const row = (data[activeTab] || []).find((x) => x.id === btn.dataset.editGp);
-            if (row) openGatePassModal(row);
+            if (!row) return;
+            if (!canEditRecord(activeTab, row)) {
+              showToast(`Locked: ${getRecordOwner(activeTab, row)} owns this gate pass. Unlock Admin to override.`);
+              openAdminModal();
+              return;
+            }
+            openGatePassModal(row);
           });
         });
       }
@@ -1231,10 +1252,17 @@
       }
 
       function quickLogin(suite) {
+        if (!requireAccountName("log into an edit suite")) return;
         const user = getUserName();
-        if (user === "Unknown") {
-          showToast("Please enter your name at the top first.");
-          document.getElementById("userNameInput").focus();
+        const existingActive = (data.editorial || []).find(
+          (r) => !r.deleted && r.title === suite && r.status === "RUNNING" && !r.endTime
+        );
+        if (existingActive) {
+          if (normalizeName(existingActive.user) === normalizeName(user)) {
+            showToast(`You are already logged into ${suite}.`);
+          } else {
+            showToast(`${suite} is currently logged in by ${existingActive.user}. Only they or Admin can log it out.`);
+          }
           return;
         }
         const entry = {
@@ -1623,6 +1651,7 @@
         document.getElementById("downloadCsvBtn").addEventListener("click", downloadCSV);
 
         document.getElementById("newEntryBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked() && !requireAccountName("create a log entry")) return;
           if (isPassTab(activeTab)) openGatePassModal(null);
           else openEntryModal(null);
         });
@@ -1634,16 +1663,23 @@
           e.preventDefault();
           const existingId = document.getElementById("entryId").value;
           const existing = existingId ? (data[activeTab] || []).find((x) => x.id === existingId) : null;
-          if (existing && activeTab === "editorial" && existing.status === "RUNNING" && normalizeName(existing.user) !== normalizeName(getUserName()) && !isAdminUnlocked()) {
-            showToast("Unlock Admin mode to edit another operator's active session.");
+          if (existing && !canEditRecord(activeTab, existing)) {
+            showToast("Unlock Admin mode to edit a log that belongs to another account.");
             openAdminModal();
+            return;
+          }
+
+          const accountOwner = getUserName();
+          const submittedUser = document.getElementById("entryUser").value.trim() || accountOwner;
+          if (!isAdminUnlocked() && normalizeName(submittedUser) !== normalizeName(accountOwner)) {
+            showToast(`You can only save logs under your own account name (${accountOwner}).`);
             return;
           }
 
           const record = {
             id: existingId || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             date: document.getElementById("entryDate").value,
-            user: document.getElementById("entryUser").value.trim() || getUserName(),
+            user: isAdminUnlocked() ? submittedUser : accountOwner,
             title: document.getElementById("entryTitle").value.trim(),
             startTime: document.getElementById("entryStartTime").value,
             endTime: document.getElementById("entryEndTime").value,
@@ -1710,6 +1746,22 @@
         document.getElementById("gatePassForm").addEventListener("submit", (e) => {
           e.preventDefault();
           const existingId = document.getElementById("gpId").value;
+          const existingGp = existingId ? (data[activeTab] || []).find((x) => x.id === existingId) : null;
+          if (existingGp && !canEditRecord(activeTab, existingGp)) {
+            showToast("Unlock Admin mode to edit a gate pass belonging to another account.");
+            openAdminModal();
+            return;
+          }
+
+          const accountOwner = getUserName();
+          const issuedByVal = document.getElementById("gpIssuedBy").value.trim() || accountOwner;
+          const issuedToVal = document.getElementById("gpIssuedTo").value.trim();
+          const ownsPass = normalizeName(issuedByVal) === normalizeName(accountOwner) || normalizeName(issuedToVal) === normalizeName(accountOwner);
+          if (!isAdminUnlocked() && !ownsPass) {
+            showToast(`Gate pass must be tied to your account name (${accountOwner}).`);
+            return;
+          }
+
           const items = [];
           document.querySelectorAll("#gpItemsContainer .gp-item").forEach((card) => {
             items.push({
