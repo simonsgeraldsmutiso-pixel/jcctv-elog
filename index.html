@@ -191,6 +191,9 @@
           </div>
         </div>
 
+        <!-- Tab-Specific Extra Fields (Rendered dynamically per activeTab) -->
+        <div id="dynamicFields" class="space-y-3 pt-2 border-t border-gray-800/80"></div>
+
         <div>
           <label class="block text-xs text-gray-400 mb-1">Details / Notes</label>
           <textarea id="entryNotes" rows="3" placeholder="Equipment serials, gate pass details, issues noted..." class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
@@ -255,6 +258,64 @@
       ];
 
       const EDIT_SUITES = ["Edit 1", "Edit 2", "Edit 3", "Edit 4", "Edit 5"];
+
+      // Tab-specific form schemas so each tab captures its own tailored data
+      const TAB_SCHEMAS = {
+        ob: {
+          titleLabel: "Event / OB Assignment",
+          titlePlaceholder: "e.g. Coastal Crusade OB",
+          fields: [
+            { key: "location", label: "Location / Venue", type: "text", placeholder: "e.g. Bamburi Stadium" },
+            { key: "leadTech", label: "Lead Technician", type: "text", placeholder: "e.g. Huxley" },
+            { key: "kitList", label: "OB Kit / Cameras Used", type: "text", placeholder: "e.g. 3x Cameras, ATEM, Audio Mixer" }
+          ]
+        },
+        church: {
+          titleLabel: "Service Name",
+          titlePlaceholder: "e.g. Sunday 1st Service / Midweek",
+          fields: [
+            { key: "serviceType", label: "Service Type", type: "select", options: ["Sunday 1st Service", "Sunday 2nd Service", "Midweek Service", "Night Vigil", "Special Event"] },
+            { key: "director", label: "Director / Producer", type: "text", placeholder: "e.g. Simon" },
+            { key: "crew", label: "Crew on Duty", type: "text", placeholder: "e.g. Cam 1, Cam 2, Sound, Graphics" }
+          ]
+        },
+        equipment: {
+          titleLabel: "Equipment Item(s)",
+          titlePlaceholder: "e.g. Sony PXW-Z190 + Tripod",
+          fields: [
+            { key: "passNumber", label: "Gate Pass #", type: "text", placeholder: "e.g. GP-2026-014" },
+            { key: "serialNumber", label: "Serial / Asset Tag", type: "text", placeholder: "e.g. SN-994821" },
+            { key: "destination", label: "Destination / Event", type: "text", placeholder: "e.g. Outside Shoot — Nyali" },
+            { key: "approvedBy", label: "Approved / Cleared By", type: "text", placeholder: "e.g. HOD / Security" }
+          ]
+        },
+        editorial: {
+          titleLabel: "Edit Suite",
+          titlePlaceholder: "e.g. Edit 1",
+          fields: [
+            { key: "project", label: "Project / Program", type: "text", placeholder: "e.g. Sunday Sermon Edit" },
+            { key: "storageDrive", label: "Storage / Drive Used", type: "text", placeholder: "e.g. NAS / Drive B" }
+          ]
+        },
+        transmission: {
+          titleLabel: "Program / Stream Title",
+          titlePlaceholder: "e.g. Live Broadcast — Sunday Service",
+          fields: [
+            { key: "platform", label: "Platform / Channel", type: "select", options: ["TV Broadcast", "YouTube Live", "Facebook Live", "Multi-Stream", "Backup Stream"] },
+            { key: "signalQuality", label: "Signal / Bitrate Quality", type: "text", placeholder: "e.g. 1080p 6000kbps / Stable" },
+            { key: "dropsCount", label: "Stream Drops / Outages", type: "text", placeholder: "e.g. 0 drops" }
+          ]
+        },
+        issues: {
+          titleLabel: "Challenge / Fault Title",
+          titlePlaceholder: "e.g. HDMI Cable Fault on Cam 2",
+          fields: [
+            { key: "category", label: "Category", type: "select", options: ["Camera / Video", "Audio", "Network / Stream", "Power", "Editing PC", "Other"] },
+            { key: "severity", label: "Severity", type: "select", options: ["Low", "Medium", "High", "Critical"] },
+            { key: "assignedTo", label: "Assigned To", type: "text", placeholder: "e.g. Tech Team" }
+          ]
+        }
+      };
 
       let activeTab = "editorial";
       let lastSyncMessage = "Sync endpoint configured";
@@ -475,6 +536,7 @@
                 </span>
               </div>
               ${r.condition ? `<div class="text-xs text-gray-200"><span class="font-semibold">Condition:</span> ${escapeHtml(r.condition)}</div>` : ""}
+              ${(TAB_SCHEMAS[activeTab]?.fields || []).filter((f) => r[f.key]).map((f) => `<div class="text-xs text-gray-300"><span class="font-semibold text-gray-200">${escapeHtml(f.label)}:</span> ${escapeHtml(r[f.key])}</div>`).join("")}
               ${r.notes ? `<div class="text-xs text-gray-400 whitespace-pre-wrap">${escapeHtml(r.notes)}</div>` : ""}
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 ${isRunning && activeTab === "editorial" ? `<button type="button" data-logout-row="${r.id}" class="px-3 py-1 text-xs font-medium bg-[#0b0f17] hover:bg-gray-800 border border-gray-700 rounded-lg text-white">Log out now</button>` : ""}
@@ -546,7 +608,10 @@
       }
 
       function openEntryModal(existing = null) {
+        const schema = TAB_SCHEMAS[activeTab] || { titleLabel: "Title / Suite / Equipment", titlePlaceholder: "", fields: [] };
         document.getElementById("entryModalTitle").textContent = existing ? "Edit Entry" : `New Entry (${TABS.find((t) => t.id === activeTab).label})`;
+        document.getElementById("entryTitleLabel").textContent = schema.titleLabel;
+        document.getElementById("entryTitle").placeholder = schema.titlePlaceholder;
         document.getElementById("entryId").value = existing ? existing.id : "";
         document.getElementById("entryDate").value = existing ? existing.date : (document.getElementById("dateFilter").value || todayISO());
         document.getElementById("entryUser").value = existing ? existing.user : (getUserName() === "Unknown" ? "" : getUserName());
@@ -556,6 +621,18 @@
         document.getElementById("entryStatus").value = existing ? existing.status : (activeTab === "issues" ? "OPEN" : "RUNNING");
         document.getElementById("entryCondition").value = existing ? (existing.condition || "") : "Working well";
         document.getElementById("entryNotes").value = existing ? (existing.notes || "") : "";
+
+        // Render tab-specific dynamic fields
+        const dyn = document.getElementById("dynamicFields");
+        dyn.innerHTML = schema.fields.map((f) => {
+          const val = existing && existing[f.key] ? existing[f.key] : "";
+          if (f.type === "select") {
+            const opts = f.options.map((o) => `<option value="${escapeHtml(o)}" ${val === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("");
+            return `<div><label class="block text-xs text-gray-400 mb-1">${escapeHtml(f.label)}</label><select data-dyn-key="${f.key}" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">${opts}</select></div>`;
+          }
+          return `<div><label class="block text-xs text-gray-400 mb-1">${escapeHtml(f.label)}</label><input data-dyn-key="${f.key}" type="text" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}" class="w-full bg-[#0b0f17] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" /></div>`;
+        }).join("");
+
         document.getElementById("deleteEntryBtn").classList.toggle("hidden", !existing);
         document.getElementById("entryModal").classList.remove("hidden");
       }
@@ -609,7 +686,8 @@
           showToast("No entries to export on this tab.");
           return;
         }
-        const headers = ["id", "date", "user", "title", "startTime", "endTime", "status", "condition", "notes"];
+        const extraKeys = (TAB_SCHEMAS[activeTab]?.fields || []).map((f) => f.key);
+        const headers = ["id", "date", "user", "title", "startTime", "endTime", "status", "condition", ...extraKeys, "notes"];
         const csvLines = [headers.join(",")];
         rows.forEach((r) => {
           csvLines.push(headers.map((h) => `"${String(r[h] == null ? "" : r[h]).replace(/"/g, '""')}"`).join(","));
@@ -662,6 +740,10 @@
             notes: document.getElementById("entryNotes").value.trim(),
             ts: Date.now()
           };
+          // Save tab-specific dynamic fields into the entry
+          document.querySelectorAll("#dynamicFields [data-dyn-key]").forEach((el) => {
+            entry[el.dataset.dynKey] = el.value.trim();
+          });
           const arr = data[activeTab];
           const idx = arr.findIndex((r) => r.id === id);
           if (idx >= 0) arr[idx] = entry;
