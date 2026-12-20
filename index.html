@@ -2,1038 +2,858 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JCC TV Team Equipment E-Log</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #182032;
-      --text: #e6edf7;
-      --muted: #93a1b8;
-      --border: rgba(255, 255, 255, 0.1);
-      --accent: #3b82f6;
-      --accent-2: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      background: rgba(11, 15, 23, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand { display: flex; flex-direction: column; gap: 2px; }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
-    .brand small { color: var(--muted); font-size: 12px; }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select, textarea, button {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 11px;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(59, 130, 246, 0.45);
-      outline-offset: 1px;
-    }
-    button { cursor: pointer; font-weight: 600; transition: background 0.15s ease, transform 0.05s ease; }
-    button:hover { background: var(--panel-2); }
-    button:active { transform: translateY(1px); }
-    button.primary { background: var(--accent); border-color: transparent; color: #fff; }
-    button.success { background: var(--accent-2); border-color: transparent; color: #062118; }
-    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
-
-    main { max-width: 1280px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--muted); }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
-
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-    .kpi label { display: block; color: var(--muted); font-size: 12px; }
-    .kpi strong { font-size: 24px; font-weight: 800; }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .slot { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .slot-head { display: flex; justify-content: space-between; align-items: center; }
-    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-    .badge.free { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .badge.running { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-
-    .card-list { display: flex; flex-direction: column; gap: 10px; }
-    .row-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    .row-meta { color: var(--muted); font-size: 13px; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .status-bar { color: var(--muted); font-size: 12px; }
-
-    dialog {
-      width: min(720px, 94vw);
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0;
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
-    .dlg-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-    .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
-
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; color: var(--muted); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; min-height: 180px; }
-
-    .toast {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 60;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>JCC TV Team Equipment E-Log</h1>
-      <small id="headerSub">Local-first equipment &amp; suite log with Google Sheets sync</small>
-    </div>
-    <div class="controls">
-      <input id="operatorNameInput" type="text" placeholder="Your name" aria-label="Your name" />
-      <button id="adminToggleBtn" type="button">Admin: Locked</button>
-      <button id="shareLinkBtn" type="button">Share link</button>
-      <button id="syncModalBtn" type="button" class="primary">Sync / JSON</button>
-    </div>
-  </header>
-
-  <main>
-    <nav class="tabs" id="tabsBar" aria-label="Log categories"></nav>
-
-    <section class="kpis" id="kpiGrid"></section>
-
-    <section class="toolbar">
-      <div class="toolbar-left">
-        <button id="newEntryBtn" type="button" class="primary">+ New entry</button>
-        <input id="dateFilterInput" type="date" aria-label="Filter date" />
-        <input id="weekFilterInput" type="text" placeholder="Week (e.g. Week 51, 2026)" aria-label="Week filter" />
+<body class="bg-[#0b101b] text-slate-100 min-h-screen">
+  <div id="app" class="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-[#111827] border border-slate-800 rounded-2xl px-4 py-3">
+      <div>
+        <h1 class="text-lg font-bold text-white leading-tight">JCC TV Team Equipment E-Log</h1>
+        <p class="text-[11px] text-slate-400">Open-access equipment gate-pass • Edit 1–5 daily logins • Transmission &amp; Challenges</p>
       </div>
-      <div class="toolbar-right">
-        <button id="weeklyReportBtn" type="button">Weekly report</button>
-        <button id="exportCsvBtn" type="button">Download CSV</button>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label for="operatorName" class="text-slate-400">Your name:</label>
+        <input id="operatorName" type="text" placeholder="e.g. JOSHUA"
+               class="bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold uppercase w-32 focus:outline-none focus:border-sky-400" />
+        <button id="adminToggleBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Admin: Locked
+        </button>
+        <button id="shareLinkBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Share link
+        </button>
+        <button id="syncModalBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-sky-600 hover:bg-sky-500 text-white">
+          Sync / JSON
+        </button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav id="tabBar" class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
+      <button data-tab="ob" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">OB Equipment</button>
+      <button data-tab="church" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-slate-300 border border-slate-800">Church Services</button>
+      <button data-tab="equipment" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-slate-300 border border-slate-800">Inventory Pass</button>
+      <button data-tab="editorial" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-slate-300 border border-slate-800">Editorial</button>
+      <button data-tab="transmission" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-slate-300 border border-slate-800">Transmission</button>
+      <button data-tab="issues" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-slate-300 border border-slate-800">Challenges</button>
+    </nav>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-4">
+        <div id="kpiOpenPasses" class="text-2xl font-bold text-white">0</div>
+        <div class="text-xs text-slate-400 mt-1">Gate passes not fully returned</div>
+      </div>
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-4">
+        <div id="kpiSessions" class="text-2xl font-bold text-white">0</div>
+        <div class="text-xs text-slate-400 mt-1">Sessions on date</div>
+      </div>
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-4">
+        <div id="kpiHours" class="text-2xl font-bold text-white">0.0</div>
+        <div class="text-xs text-slate-400 mt-1">Hours on date</div>
+      </div>
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-4">
+        <div id="kpiIssues" class="text-2xl font-bold text-white">0</div>
+        <div class="text-xs text-slate-400 mt-1">Open challenges</div>
       </div>
     </section>
 
-    <div class="status-bar" id="statusBar">Ready</div>
+    <!-- Toolbar -->
+    <section class="flex flex-wrap items-center justify-between gap-2 bg-[#111827] border border-slate-800 rounded-xl p-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="newEntryBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">+ New entry</button>
+        <input id="filterDate" type="date" class="bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        <select id="filterMode" class="bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+          <option value="date">Selected date</option>
+          <option value="week">Selected week</option>
+          <option value="all">All dates</option>
+        </select>
+        <input id="filterWeek" type="week" value="2026-W51" class="bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        <button id="weeklyReportBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Weekly report</button>
+        <button id="exportDocxBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white">Download DOCX</button>
+        <button id="exportCsvBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Download CSV</button>
+      </div>
+      <div id="syncStatusText" class="text-[11px] text-slate-400 px-2">Strict account isolation</div>
+    </section>
 
-    <section id="slotsSection"></section>
-    <section class="card-list" id="entriesList"></section>
-  </main>
+    <!-- Editorial Login Board -->
+    <section id="suitesSection" class="bg-[#111827] border border-slate-800 rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-white">Daily login board – Edit 1 to Edit 5</h2>
+          <span class="text-[11px] text-slate-400">Stays IN USE across dates until logged out</span>
+        </div>
+        <span id="visibilityScopeBadge" class="text-[11px] text-slate-400"></span>
+      </div>
+      <div id="suitesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
 
-  <!-- Sync & JSON Backup Modal -->
-  <dialog id="syncDialog">
-    <div class="dlg-head">
-      <strong>Google Sheets Sync &amp; JSON Backup</strong>
-      <button type="button" id="closeSyncDialogBtn">✕</button>
-    </div>
-    <div class="dlg-body">
-      <div class="field">
-        <label for="syncUrlInput">Apps Script Web App URL (Admin only to edit)</label>
-        <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" id="saveSyncUrlBtn">Save URL</button>
-        <button type="button" id="resetSyncUrlBtn">Reset default</button>
-        <button type="button" id="testSheetGetBtn" class="success">Test Sheet GET</button>
-        <button type="button" id="pushSheetBtn" class="primary">Push now</button>
-      </div>
-      <div class="field">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <label for="jsonSnapshotArea">JSON Snapshot (Import requires Admin)</label>
-          <button type="button" id="copyJsonBtn">Copy JSON</button>
-        </div>
-        <textarea id="jsonSnapshotArea" class="mono"></textarea>
-      </div>
-    </div>
-    <div class="dlg-foot">
-      <button type="button" id="importJsonBtn" class="danger">Import JSON</button>
-    </div>
-  </dialog>
+    <!-- Entries List -->
+    <section id="entriesList" class="space-y-2.5"></section>
+  </div>
 
-  <!-- Admin PIN Modal -->
-  <dialog id="adminDialog">
-    <div class="dlg-head">
-      <strong>Admin / Supervisor Mode</strong>
-      <button type="button" id="closeAdminDialogBtn">✕</button>
-    </div>
-    <div class="dlg-body">
-      <p class="row-meta" style="margin:0;">
-        Enter your Admin PIN to unlock destructive edits, Sync URL changes, soft-delete restores, and supervisor overrides.
-      </p>
-      <div class="field">
-        <label for="adminPinInput">Admin PIN</label>
-        <input id="adminPinInput" type="password" placeholder="Enter PIN (default JCC2026)" />
+  <!-- Entry Modal (OB / Editorial / Transmission / Challenges) -->
+  <div id="entryModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl w-full max-w-xl p-5 space-y-3 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="entryModalTitle" class="text-base font-bold text-white">New Entry</h3>
+        <button id="closeEntryModal" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="unlockAdminBtn" class="primary">Unlock Admin</button>
-        <button type="button" id="lockAdminBtn">Lock Admin</button>
-        <button type="button" id="restoreDeletedBtn">Restore soft-deleted rows</button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Date</label>
+          <input id="entryDateInput" type="date" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Person / Operator</label>
+          <input id="entryOperatorInput" type="text" readonly class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 uppercase" />
+        </div>
       </div>
-    </div>
-  </dialog>
-
-  <!-- Entry Create/Edit Modal -->
-  <dialog id="entryDialog">
-    <div class="dlg-head">
-      <strong id="entryDialogTitle">Entry</strong>
-      <button type="button" id="closeEntryDialogBtn">✕</button>
-    </div>
-    <form id="entryForm" class="dlg-body">
-      <input type="hidden" id="entryIdInput" />
-      <div class="form-grid">
-        <div class="field">
-          <label for="entryTitleInput">Title / Item</label>
-          <input id="entryTitleInput" type="text" required />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label id="entryTitleLabel" class="text-[11px] text-slate-400 block mb-1">Event / OB Assignment</label>
+          <input id="entryTitleInput" type="text" placeholder="e.g. Coastal Crusade OB" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
         </div>
-        <div class="field">
-          <label for="entryUserInput">Operator</label>
-          <input id="entryUserInput" type="text" required />
-        </div>
-        <div class="field">
-          <label for="entryDateInput">Date</label>
-          <input id="entryDateInput" type="date" required />
-        </div>
-        <div class="field">
-          <label for="entryStatusInput">Status</label>
-          <select id="entryStatusInput">
-            <option value="OPEN">OPEN</option>
-            <option value="RUNNING">RUNNING</option>
-            <option value="COMPLETED">COMPLETED</option>
-            <option value="RETURNED">RETURNED</option>
+        <div id="entryExtraFieldWrap">
+          <label id="entryExtraLabel" class="text-[11px] text-slate-400 block mb-1">Platform / Channel</label>
+          <select id="entryPlatformInput" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+            <option>TV Broadcast</option>
+            <option>YouTube Live</option>
+            <option>Facebook Live</option>
+            <option>Multi-Stream</option>
           </select>
         </div>
-        <div class="field">
-          <label for="entryHoursInput">Hours</label>
-          <input id="entryHoursInput" type="number" step="0.5" min="0" value="0" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Start / Time Out</label>
+          <input id="entryStartInput" type="time" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
         </div>
-        <div class="field">
-          <label for="entrySlotInput">Suite / Slot (optional)</label>
-          <input id="entrySlotInput" type="text" placeholder="e.g. Edit 1" />
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">End / Time In (blank if running)</label>
+          <input id="entryEndInput" type="time" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
         </div>
       </div>
-      <div class="field">
-        <label for="entryNotesInput">Notes</label>
-        <textarea id="entryNotesInput" rows="3"></textarea>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Status</label>
+          <select id="entryStatusInput" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+            <option value="RUNNING">RUNNING / OUT</option>
+            <option value="COMPLETED">COMPLETED / RETURNED</option>
+            <option value="OPEN">OPEN (Challenge)</option>
+            <option value="RESOLVED">RESOLVED (Challenge)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Condition</label>
+          <input id="entryConditionInput" type="text" value="Working well" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
       </div>
-      <div class="dlg-foot" style="padding:12px 0 0;border-top:none;">
-        <button type="button" id="deleteEntryBtn" class="danger">Soft delete</button>
-        <button type="submit" class="primary">Save entry</button>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Location / Venue</label>
+          <input id="entryLocationInput" type="text" placeholder="e.g. Bamburi Stadium" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Lead Technician</label>
+          <input id="entryLeadInput" type="text" placeholder="e.g. Huxley" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Hours</label>
+          <input id="entryHoursInput" type="number" step="0.1" min="0" value="0" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
       </div>
-    </form>
-  </dialog>
+      <div>
+        <label class="text-[11px] text-slate-400 block mb-1">Details / Notes</label>
+        <textarea id="entryNotesInput" rows="3" placeholder="Equipment serials, gate pass details, issues noted..."
+                  class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></textarea>
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <button id="deleteEntryModalBtn" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-rose-950 text-rose-200 border border-rose-800">Delete entry</button>
+        <div class="flex gap-2 ml-auto">
+          <button id="cancelEntryBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700">Cancel</button>
+          <button id="saveEntryBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Save entry</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gate Pass Modal (Inventory Pass 73 items / Church Services 12 items) -->
+  <div id="passModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl w-full max-w-3xl p-5 space-y-3 my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 id="passModalTitle" class="text-base font-bold text-white">New equipment gate pass</h3>
+        <button id="closePassModal" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Date issued</label>
+          <input id="passDateInput" type="date" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Pass serial no.</label>
+          <input id="passSerialInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Issued by (account)</label>
+          <input id="passIssuedByInput" type="text" readonly class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-300" />
+        </div>
+      </div>
+      <div id="passItemsList" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button id="tickAllReturnedBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Tick all issued as returned</button>
+        <div class="flex gap-2">
+          <button id="cancelPassBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700">Cancel</button>
+          <button id="savePassBtn" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Save gate pass</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Admin / Supervisor Mode</h3>
+        <button id="closeAdminModal" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Admin unlock is bound to your current account and locks when you switch accounts. Standard accounts only see/edit logs tied to their own name unless signed in as Super Admin (SIMON).</p>
+      <input id="adminPinInput" type="password" placeholder="Enter Admin PIN"
+             class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <div class="flex gap-2">
+        <button id="unlockAdminBtn" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Unlock Admin</button>
+        <button id="lockAdminBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Lock Admin</button>
+      </div>
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <div class="text-xs font-semibold text-slate-300">Change Admin PIN</div>
+        <div class="flex gap-2">
+          <input id="newAdminPinInput" type="password" placeholder="New PIN (min 4 chars)"
+                 class="flex-1 bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+          <button id="updateAdminPinBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Update PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync Modal -->
+  <div id="syncModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl w-full max-w-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Google Sheets Sync &amp; JSON Backup</h3>
+        <button id="closeSyncModal" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="syncUrlInput" type="url" class="flex-1 bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        <button id="saveUrlBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Save URL</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="testGetBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Test Sheet GET</button>
+        <button id="pushNowBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Push now</button>
+        <button id="copyJsonBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Copy JSON</button>
+        <button id="importJsonBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">Import JSON</button>
+      </div>
+      <textarea id="jsonSnapshotBox" rows="9" class="w-full bg-[#0b101b] border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200"></textarea>
+    </div>
+  </div>
 
   <!-- Weekly Report Modal -->
-  <dialog id="reportDialog">
-    <div class="dlg-head">
-      <strong>Weekly Report Summary</strong>
-      <button type="button" id="closeReportDialogBtn">✕</button>
+  <div id="weeklyModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl w-full max-w-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="weeklyModalTitle" class="text-base font-bold text-white">Weekly Report</h3>
+        <button id="closeWeeklyModal" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <pre id="weeklyReportBody" class="bg-[#0b101b] border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-wrap max-h-80 overflow-y-auto"></pre>
+      <div class="flex justify-end gap-2">
+        <button id="weeklyDocxBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white">Download DOCX</button>
+      </div>
     </div>
-    <div class="dlg-body">
-      <div id="reportSummaryText" class="row-meta"></div>
-      <textarea id="reportPreviewArea" class="mono" readonly></textarea>
-    </div>
-    <div class="dlg-foot">
-      <button type="button" id="downloadReportCsvBtn" class="success">Download Weekly CSV</button>
-    </div>
-  </dialog>
+  </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="fixed bottom-5 right-5 hidden px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg z-50"></div>
 
   <script>
-    const STORAGE_KEY = "jcctv_elog_data_v1";
-    const OPERATOR_KEY = "jcctv_elog_operator_v1";
-    const ADMIN_PIN_KEY = "jcctv_elog_admin_pin_v1";
-    const SYNC_URL_KEY = "jcctv_elog_sync_url_v1";
-    const AUDIT_QUEUE_KEY = "jcctv_elog_audit_queue_v1";
+    const STORAGE_KEY = "jcctv_elog_state_v1";
     const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbz-placeholder/exec";
-    const TABS = [
-      { id: "ob", label: "OB Equipment" },
-      { id: "church", label: "Church Services" },
-      { id: "equipment", label: "Inventory Pass" },
-      { id: "editorial", label: "Editorial" },
-      { id: "transmission", label: "Transmission" },
-      { id: "issues", label: "Challenges" }
-    ];
-    const EDIT_SLOTS = ["Edit 1", "Edit 2", "Edit 3", "Edit 4", "Edit 5"];
-
-    let state = {
-      activeTab: "editorial",
-      operator: localStorage.getItem(OPERATOR_KEY) || "SIMON",
-      adminPin: localStorage.getItem(ADMIN_PIN_KEY) || "",
-      dateFilter: new Date().toISOString().slice(0, 10),
-      weekFilter: "",
-      lastSyncedAt: "",
-      data: createEmptyData(),
-      auditQueue: safeJsonParse(localStorage.getItem(AUDIT_QUEUE_KEY), [])
+    const TABS = ["ob", "church", "equipment", "editorial", "transmission", "issues"];
+    const TAB_LABELS = {
+      ob: "OB Equipment",
+      church: "Church Services",
+      equipment: "Inventory Pass",
+      editorial: "Editorial",
+      transmission: "Transmission",
+      issues: "Challenges"
     };
+    const SUPER_ADMIN_ACCOUNTS = new Set(["simon", "simon s gerald"]);
 
-    function createEmptyData() {
-      return { ob: [], church: [], equipment: [], editorial: [], transmission: [], issues: [] };
+    const INVENTORY_PASS_CATALOG = [
+      "CAMERA - CANON 90D", "LENS - 18-135MM", "LENS - EFS 55-250MM", "LENS - 18-55MM",
+      "BATTERY CHARGER - CANON", "BATTERY - CANON", "CAMERA BAG", "SPEEDLIGHT - TT560II",
+      "GIMBLE STABILIZER - RS3 MINI", "BATTERY CHARGER - ENERGIZER", "2 TB HDD HARD DRIVE - SEAGATE",
+      "SD CARD - SAND DISK", "HANDSET - INFINIX X657C", "HANDSET - NOKIA KADUDU",
+      "CARD READER - CARD READER HUB", "HEADSET - AUDIO TECHNICA", "SOUND MIXER - YAMAHA TF5",
+      "SOUND MIXER - ZOOM LIVE TRACK", "SOUND CARD - SCARLET 212", "SOUND CARD - USB SOUNDCARD",
+      "LAPEL - SHURE BLX88 DUAL", "LAPEL - COMICA CVM-WM200(A) DUAL", "LAPEL - SENNHISER XW2",
+      "LAPEL - COMICA BOOMX-U DUAL", "AUDIO TECHNICA CONDENSER - AT897", "PODCAST MICS - SHURE SM7B",
+      "PODCASTMIC STANDS", "JCC TV MIC HOLDERS", "TALKBACKS - BOAFED",
+      "HEADPHONES - AUDIOTECHNICA ATH M20X", "LAPTOP - MACBOOK Air", "TRANSMITTER - DJI",
+      "BLACKMAGIC - URSA", "BLACKMAGIC - BATTERIES", "BLACKMAGIC - CHARGER",
+      "BLACKMAGIC - 1 TB CF CARD", "BLACKMAGIC - CARD READER", "BLACKMAGIC - V BATTERY MOUNTS",
+      "LENS - CANON 75-200MM", "LENS - XEEN", "SONY - PXW-Z190", "SONY - CHARGER",
+      "SONY - BATTERY", "SONY - PXW-Z150", "SONY - BATTERY CHARGER", "SONY - CAMERA CHARGER",
+      "SONY - BATTERY PACK", "SONY - MEDIA CARD", "SONY - CHARGER (AUX)", "JVC - 4K CAM",
+      "JVC - CHARGER", "JVC - BATTERIES", "SD CARDS - SAMSUNG", "TRIPOD HEADS",
+      "WEIGHTS", "VIDEO MIXER - BLACKMAGIC ATEM", "VIDEO MIXER - BLACKMAGIC SWITCHER",
+      "VIDEO MIXER - FEELWORLD", "VIDEO MIXER - AX MATRIX+ADAPTER+USB",
+      "CONVERTERS - MICRO MINI", "CONVERTERS - AV MATRIX", "STREAMING MACHINE - LEGION LAPTOP+CHARGER",
+      "WIRELESS TRANSMITTER - DJI", "WIRELESS TRANSMITTER - HOLLYLAND",
+      "WIRELESS TRANSMITTER - BATTERIES", "TRIPODS", "LIGHTS - GVM-1000D",
+      "LIGHTS - ADAPTERS", "LIGHTS - CAM TV SPOTLIGHT", "LIGHTS - TRIPODS",
+      "DRONE SET - PARROT", "TOP LIGHT", "ROUTER - TCL"
+    ];
+
+    const CHURCH_SERVICE_CATALOG = [
+      { name: "BLACKMAGIC CAMERA", qty: 1 }, { name: "BLACKMAGIC BATTERY", qty: 1 },
+      { name: "BLACKMAGIC CHARGER", qty: 1 }, { name: "CF CARD", qty: 1 },
+      { name: "SONY Z150 CAMERA", qty: 1 }, { name: "SONY Z190 BATTERIES", qty: 2 },
+      { name: "SONY CHARGER", qty: 1 }, { name: "JVC CAMERA", qty: 1 },
+      { name: "JVC CAMERA CHARGER", qty: 1 }, { name: "CAMERA TRIPODS", qty: 3 },
+      { name: "SAMSUNG SD CARD 250GB", qty: 1 }, { name: "SANDISK SD CARD 250GB (BLACK)", qty: 1 }
+    ];
+
+    function buildDefaultSeedData() {
+      const date = "2026-12-20";
+      const weekLabel = "Week 51, 2026";
+      const baseTs = Date.parse("2026-12-20T21:00:00Z");
+      return {
+        ob: [
+          { id: "ob_20261220_01", title: "Coastal Crusade OB Setup", date, weekLabel, user: "JOSHUA", status: "RUNNING", startTime: "21:00", endTime: "", condition: "Working well", location: "Bamburi Stadium", leadTechnician: "Huxley", hours: 2.5, notes: "3x Cameras, ATEM, Audio Mixer", ts: baseTs + 1000 },
+          { id: "ob_20261220_02", title: "OB Equipment Dispatch (21:00)", date, weekLabel, user: "JOSHUA", status: "RUNNING", startTime: "21:00", endTime: "", condition: "Working well", hours: 0, notes: "Logged from New Entry (OB Equipment) modal at 21:00.", ts: baseTs + 1500 },
+          { id: "ob_20261220_03", title: "OB Equipment Dispatch — JOSHUA (21:00)", date, weekLabel, user: "JOSHUA", status: "RUNNING", startTime: "21:00", endTime: "", condition: "Working well", hours: 0, notes: "Added from New Entry (OB Equipment) capture.", ts: baseTs + 1750 }
+        ],
+        church: [
+          { id: "church_20261220_01", title: "Sunday Service Equipment Log", date, weekLabel, user: "simon s gerald", serial: "CH-2026-1220", status: "ISSUED", hours: 3, items: CHURCH_SERVICE_CATALOG.map((x, i) => ({ index: i + 1, name: x.name, qty: x.qty, conditionNow: "Condition now", issued: true, returned: false })), notes: "12-item church checklist", ts: baseTs + 2000 }
+        ],
+        equipment: [
+          { id: "equip_20261220_01", title: "JCCTV Inventory Gate Pass (73-item catalog)", date, weekLabel, user: "simon s gerald", serial: "GP-2026-1220", status: "OPEN", hours: 0, items: INVENTORY_PASS_CATALOG.map((name, i) => ({ index: i + 1, name, qty: 0, conditionNow: "Condition now", issued: false, returned: false })), notes: "Full 73-item photography, sound, camera, switching & lighting pass.", ts: baseTs + 3000 }
+        ],
+        editorial: [
+          { id: "edit_20261220_02_j", suite: "Edit 2", title: "Sunday Sermon Edit", date, weekLabel, user: "JOSHUA", status: "RUNNING", startTime: "21:24", endTime: "21:24", condition: "Working well", hours: 0.1, notes: "Re-opened as RUNNING / OUT.", ts: baseTs + 5000 },
+          { id: "edit_20261220_02_b", suite: "Edit 2", title: "Daily suite login", date, weekLabel, user: "BROWN", status: "COMPLETED", startTime: "21:25", endTime: "21:25", condition: "Working well", hours: 0.1, notes: "Completed session.", ts: baseTs + 4000 }
+        ],
+        transmission: [
+          { id: "tx_20261220_01", title: "Live Broadcast — Sunday Service", date, weekLabel, user: "JOSHUA", status: "RUNNING", startTime: "23:35", platform: "TV Broadcast", condition: "Working well", hours: 0, notes: "TV Broadcast 23:35.", ts: baseTs + 6000 }
+        ],
+        issues: []
+      };
     }
 
-    function safeJsonParse(text, fallback) {
-      try {
-        if (!text) return fallback;
-        return JSON.parse(text);
-      } catch (_) {
-        return fallback;
+    const state = {
+      activeTab: "editorial",
+      filterDate: "2026-12-20",
+      filterMode: "date",
+      filterWeek: "2026-W51",
+      currentUser: "",
+      adminUnlocked: false,
+      adminUnlockedAccount: "",
+      adminPin: "",
+      syncUrl: DEFAULT_SYNC_URL,
+      pendingAuditEvents: [],
+      editingContext: null,
+      editingPassId: null,
+      data: buildDefaultSeedData()
+    };
+
+    function xmlEscape(str) {
+      return String(str == null ? "" : str)
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    }
+
+    function normalizeName(s) { return String(s || "").trim().toLowerCase(); }
+    function currentAccount() { return String(document.getElementById("operatorName").value || state.currentUser || "").trim(); }
+    function isAdminValid() {
+      const k = normalizeName(currentAccount());
+      return Boolean(state.adminUnlocked && k && state.adminUnlockedAccount === k);
+    }
+    function isSuperAdmin() { return isAdminValid() && SUPER_ADMIN_ACCOUNTS.has(normalizeName(currentAccount())); }
+    function rowOwner(r) { return r ? String(r.user || r.createdBy || r.operator || "").trim() : ""; }
+    function isOwnRow(r) {
+      const k = normalizeName(currentAccount());
+      return Boolean(r && !r.deleted && k && normalizeName(rowOwner(r)) === k);
+    }
+    function canViewRow(r) { return Boolean(r && !r.deleted && (isSuperAdmin() || isOwnRow(r))); }
+    function canModifyRow(r) { return Boolean(r && !r.deleted && (isSuperAdmin() || isOwnRow(r))); }
+    function canDeleteRow(r) { return Boolean(r && !r.deleted && (isSuperAdmin() || (isAdminValid() && isOwnRow(r)))); }
+
+    function enforceAccountBinding() {
+      const k = normalizeName(currentAccount());
+      if (state.adminUnlocked && (!k || state.adminUnlockedAccount !== k)) {
+        state.adminUnlocked = false;
+        state.adminUnlockedAccount = "";
+        state.adminPin = "";
+        showToast("Admin locked after switching accounts.", "info");
       }
     }
 
-    /**
-     * Sanitizes XML/CSV strings by stripping control characters and escaping entities.
-     */
-    function xmlEscape(str) {
-      return String(str == null ? "" : str)
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&apos;");
+    function computeWeekLabel(dateStr) {
+      const p = String(dateStr || "").split("-").map(Number);
+      if (p.length !== 3 || p.some(isNaN)) return "Week 51, 2026";
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const yStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const w = Math.ceil((((d - yStart) / 86400000) + 1) / 7);
+      return `Week ${w}, ${d.getUTCFullYear()}`;
     }
 
-    function showToast(message) {
+    function showToast(msg, type = "info") {
       const el = document.getElementById("toast");
-      el.textContent = message;
-      el.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
-    }
-
-    function isAdminUnlocked() {
-      return Boolean(state.adminPin && state.adminPin.trim().length >= 4);
-    }
-
-    function queueAuditEvent(action, tab, recordId, summary, reason = "") {
-      state.auditQueue.push({
-        timestamp: new Date().toISOString(),
-        actor: state.operator || "Unknown",
-        role: isAdminUnlocked() ? "ADMIN" : "OPERATOR",
-        action,
-        tab,
-        recordId: recordId || "",
-        summary: summary || "",
-        reason: reason || ""
-      });
-      localStorage.setItem(AUDIT_QUEUE_KEY, JSON.stringify(state.auditQueue));
+      el.textContent = msg;
+      el.className = "fixed bottom-5 right-5 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg z-50 " + (
+        type === "error" ? "bg-rose-600 text-white" :
+        type === "success" ? "bg-emerald-600 text-white" :
+        "bg-slate-800 text-slate-100 border border-slate-700"
+      );
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 3000);
     }
 
     function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-      localStorage.setItem(OPERATOR_KEY, state.operator || "");
-      localStorage.setItem(AUDIT_QUEUE_KEY, JSON.stringify(state.auditQueue));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentUser: state.currentUser,
+          syncUrl: state.syncUrl,
+          pendingAuditEvents: state.pendingAuditEvents,
+          data: state.data
+        }));
+      } catch (_) {}
     }
 
     function loadLocal() {
-      const parsed = safeJsonParse(localStorage.getItem(STORAGE_KEY), null);
-      if (parsed && typeof parsed === "object") {
-        const base = createEmptyData();
-        TABS.forEach(t => {
-          base[t.id] = Array.isArray(parsed[t.id]) ? parsed[t.id] : [];
-        });
-        state.data = base;
-      }
-    }
-
-    function mergeDatasets(base, incoming) {
-      const out = createEmptyData();
-      TABS.forEach(t => {
-        const map = new Map();
-        (Array.isArray(base[t.id]) ? base[t.id] : []).forEach(r => {
-          if (r && r.id) map.set(r.id, r);
-        });
-        (Array.isArray(incoming && incoming[t.id]) ? incoming[t.id] : []).forEach(r => {
-          if (!r || !r.id) return;
-          const prev = map.get(r.id);
-          if (!prev || (r.ts || 0) >= (prev.ts || 0)) {
-            const merged = Object.assign({}, prev, r);
-            if (prev && prev.deleted && !r.deleted && (prev.ts || 0) > (r.ts || 0)) {
-              merged.deleted = true;
-              merged.deletedBy = prev.deletedBy;
-              merged.deletedAt = prev.deletedAt;
-            }
-            map.set(r.id, merged);
-          }
-        });
-        out[t.id] = Array.from(map.values());
-      });
-      return out;
-    }
-
-    // --- Sync URL & Transport Helpers (JSONP fallback + no-cors POST fallback) ---
-
-    function getSyncUrl() {
-      const saved = localStorage.getItem(SYNC_URL_KEY);
-      const url = (saved && saved.trim()) || DEFAULT_SYNC_URL;
-      return url.trim();
-    }
-
-    function isPlaceholderSyncUrl(url) {
-      const u = String(url || "").trim();
-      return !u || u.includes("placeholder") || !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/i.test(u);
-    }
-
-    function showSyncError(prefix, err) {
-      const msg = err && err.message ? err.message : String(err);
-      showToast(`${prefix}: ${msg}`);
-    }
-
-    function fetchSheetJsonp(url, timeoutMs = 12000) {
-      return new Promise((resolve, reject) => {
-        const cbName = "__jcctv_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
-        const sep = url.includes("?") ? "&" : "?";
-        const script = document.createElement("script");
-        let done = false;
-
-        const cleanup = () => {
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-        };
-
-        const timer = setTimeout(() => {
-          if (done) return;
-          done = true;
-          cleanup();
-          reject(new Error("JSONP request timed out"));
-        }, timeoutMs);
-
-        window[cbName] = (payload) => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          cleanup();
-          resolve(payload);
-        };
-
-        script.onerror = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          cleanup();
-          reject(new Error("JSONP script load failed (check Web App access is Anyone)"));
-        };
-
-        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function fetchSheetJson(url) {
-      const cleanUrl = String(url || "").trim();
-      if (isPlaceholderSyncUrl(cleanUrl)) {
-        throw new Error("Paste your real Apps Script /exec URL first.");
-      }
-
       try {
-        const res = await fetch(cleanUrl, { method: "GET", redirect: "follow" });
-        const text = await res.text();
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        try {
-          return JSON.parse(text);
-        } catch (_) {
-          throw new Error("Response was not JSON (check Web App access is set to Anyone).");
-        }
-      } catch (fetchErr) {
-        try {
-          const jsonpData = await fetchSheetJsonp(cleanUrl);
-          if (jsonpData && typeof jsonpData === "object") return jsonpData;
-        } catch (_) {
-          // Preserve original fetch diagnostic
-        }
-        throw fetchErr;
-      }
-    }
-
-    async function postSheetPayload(url, payload) {
-      const cleanUrl = String(url || "").trim();
-      if (isPlaceholderSyncUrl(cleanUrl)) {
-        throw new Error("Sync URL is still a placeholder. Paste your Apps Script /exec URL first.");
-      }
-
-      try {
-        const res = await fetch(cleanUrl, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        try {
-          return JSON.parse(text);
-        } catch (_) {
-          throw new Error("POST returned non-JSON (check Apps Script deployment & permissions).");
-        }
-      } catch (err) {
-        try {
-          await fetch(cleanUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.currentUser) state.currentUser = p.currentUser;
+        if (p.syncUrl) state.syncUrl = p.syncUrl;
+        if (Array.isArray(p.pendingAuditEvents)) state.pendingAuditEvents = p.pendingAuditEvents;
+        const seed = buildDefaultSeedData();
+        if (p.data) {
+          TABS.forEach(t => {
+            state.data[t] = (Array.isArray(p.data[t]) && p.data[t].length) ? p.data[t] : seed[t];
           });
-          return { ok: true, opaque: true, warning: "Sent via no-cors fallback; verify RAW_JSON in Sheet." };
-        } catch (noCorsErr) {
-          throw new Error(err && err.message ? err.message : String(noCorsErr));
         }
-      }
+      } catch (_) {}
     }
 
-    async function testSheetGet() {
-      const url = getSyncUrl();
-      if (isPlaceholderSyncUrl(url)) {
-        throw new Error("Paste your real Apps Script /exec URL first (still using placeholder).");
-      }
-      const data = await fetchSheetJson(url);
-      if (data && data.ok === false) {
-        throw new Error(data.error || "Sheet GET returned ok:false");
-      }
-      return data;
+    function recordAudit(action, tab, recordId, summary, reason = "") {
+      state.pendingAuditEvents.push({
+        timestamp: new Date().toISOString(),
+        actor: currentAccount() || "Anonymous",
+        role: isSuperAdmin() ? "SUPER_ADMIN" : (isAdminValid() ? "ADMIN" : "OPERATOR"),
+        action, tab, recordId, summary, reason
+      });
     }
 
-    async function pushToSheet(payload) {
-      const url = getSyncUrl();
-      if (isPlaceholderSyncUrl(url)) {
-        throw new Error("Paste your real Apps Script /exec URL first (still using placeholder).");
-      }
-      const res = await postSheetPayload(url, payload);
-      if (res && res.ok === false) {
-        throw new Error(res.error || "Sheet POST returned ok:false");
-      }
-      return res;
-    }
-
-    // --- Rendering ---
-
-    function visibleRows(tabId) {
-      const rows = Array.isArray(state.data[tabId]) ? state.data[tabId] : [];
-      return rows.filter(r => {
-        if (!r || r.deleted) return false;
-        if (state.dateFilter && r.date && r.date !== state.dateFilter) return false;
-        if (state.weekFilter && !(r.week || "").toLowerCase().includes(state.weekFilter.toLowerCase())) return false;
+    function filteredRows(tab) {
+      return (state.data[tab] || []).filter(r => {
+        if (!canViewRow(r)) return false;
+        if (state.filterMode === "date") return r.date === state.filterDate;
+        if (state.filterMode === "week") return computeWeekLabel(r.date) === computeWeekLabel(state.filterDate);
         return true;
       });
     }
 
-    function renderTabs() {
-      const bar = document.getElementById("tabsBar");
-      bar.innerHTML = "";
-      TABS.forEach(t => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab-btn" + (state.activeTab === t.id ? " active" : "");
-        btn.textContent = t.label;
-        btn.addEventListener("click", () => {
-          state.activeTab = t.id;
-          render();
-        });
-        bar.appendChild(btn);
-      });
-    }
+    function renderSuites() {
+      const grid = document.getElementById("suitesGrid");
+      const k = normalizeName(currentAccount());
+      grid.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const suite = `Edit ${i}`;
+        const existing = (state.data.editorial || []).find(r => !r.deleted && r.suite === suite && r.status === "RUNNING");
+        const owner = existing ? rowOwner(existing) : "";
+        const isOwner = Boolean(existing && k && normalizeName(owner) === k);
+        const canSee = Boolean(existing && (isSuperAdmin() || isOwner));
+        const canLogout = Boolean(existing && (isSuperAdmin() || isOwner));
 
-    function renderKpis() {
-      const rows = visibleRows(state.activeTab);
-      const returnedCount = rows.filter(r => r.status === "RETURNED" || r.status === "COMPLETED").length;
-      const hoursSum = rows.reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
-      const openIssues = visibleRows("issues").filter(r => r.status !== "COMPLETED").length;
-
-      document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi"><label>Entries (filtered)</label><strong>${rows.length}</strong></div>
-        <div class="kpi"><label>Returned / Completed</label><strong>${returnedCount}</strong></div>
-        <div class="kpi"><label>Hours logged</label><strong>${hoursSum.toFixed(1)}</strong></div>
-        <div class="kpi"><label>Open challenges</label><strong>${openIssues}</strong></div>
-      `;
-    }
-
-    function renderSlots() {
-      const section = document.getElementById("slotsSection");
-      if (state.activeTab !== "editorial") {
-        section.innerHTML = "";
-        return;
+        const card = document.createElement("div");
+        card.className = "bg-[#0b101b] border border-slate-800 rounded-xl p-3 space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">${suite}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${existing ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">
+              ${existing ? (canSee ? "RUNNING" : "IN USE") : "FREE"}
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate">
+            ${existing ? (canSee ? `${xmlEscape(owner)} • ${xmlEscape(existing.date)}` : "Reserved by another account") : "Ready for daily login"}
+          </div>
+          ${!existing
+            ? `<button data-s="${i}" class="s-in w-full py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Log in</button>`
+            : `<button data-id="${xmlEscape(existing.id)}" class="s-out w-full py-1.5 rounded-lg text-xs font-semibold ${canLogout ? "bg-rose-600 hover:bg-rose-500 text-white" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">${isSuperAdmin() && !isOwner ? "Force log out" : "Log out"}</button>`
+          }
+        `;
+        grid.appendChild(card);
       }
 
-      const editorialRows = state.data.editorial || [];
-      const cards = EDIT_SLOTS.map(slotName => {
-        const active = editorialRows.find(r => !r.deleted && r.slot === slotName && r.status === "RUNNING");
-        const isRunning = Boolean(active);
-        const canLogout = isRunning && (active.user === state.operator || isAdminUnlocked());
-
-        return `
-          <div class="slot">
-            <div class="slot-head">
-              <strong>${xmlEscape(slotName)}</strong>
-              <span class="badge ${isRunning ? "running" : "free"}">${isRunning ? "RUNNING" : "FREE"}</span>
-            </div>
-            <div class="row-meta">${isRunning ? `Operator: ${xmlEscape(active.user)}` : "Ready for daily login"}</div>
-            <div class="row-actions">
-              ${!isRunning
-                ? `<button type="button" class="primary" data-slot-login="${xmlEscape(slotName)}">Log in</button>`
-                : `<button type="button" class="danger" data-slot-logout="${xmlEscape(active.id)}" ${canLogout ? "" : "disabled"}>${isAdminUnlocked() && active.user !== state.operator ? "Force log out" : "Log out now"}</button>`
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      section.innerHTML = `<div class="grid-slots">${cards}</div>`;
-
-      section.querySelectorAll("[data-slot-login]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const slot = btn.getAttribute("data-slot-login");
-          const id = "ed_" + Date.now();
-          const row = {
-            id,
-            ts: Date.now(),
-            date: state.dateFilter || new Date().toISOString().slice(0, 10),
-            user: state.operator || "Operator",
-            title: `${slot} session`,
-            slot,
-            status: "RUNNING",
-            hours: 0,
-            notes: "Daily suite login"
-          };
-          state.data.editorial.push(row);
-          queueAuditEvent("LOGIN", "editorial", id, `${slot} login by ${row.user}`);
-          saveLocal();
-          render();
-          showToast(`Logged into ${slot}`);
+      grid.querySelectorAll(".s-in").forEach(b => b.addEventListener("click", () => {
+        const u = currentAccount();
+        if (!u) return showToast("Enter 'Your name' first.", "error");
+        const s = Number(b.dataset.s);
+        const id = `suite_${s}_${Date.now()}`;
+        state.data.editorial.push({
+          id, suite: `Edit ${s}`, title: `${u} • Daily suite login`,
+          date: state.filterDate, weekLabel: computeWeekLabel(state.filterDate),
+          user: u, status: "RUNNING", hours: 0, ts: Date.now()
         });
-      });
+        recordAudit("LOGIN", "editorial", id, `Edit ${s} login by ${u}`);
+        saveLocal(); renderAll();
+      }));
 
-      section.querySelectorAll("[data-slot-logout]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-slot-logout");
-          const row = state.data.editorial.find(r => r.id === id);
-          if (!row) return;
-          const isOverride = isAdminUnlocked() && row.user !== state.operator;
-          row.status = "COMPLETED";
-          row.ts = Date.now();
-          queueAuditEvent(
-            isOverride ? "OVERRIDE_LOGOUT" : "LOGOUT",
-            "editorial",
-            row.id,
-            `${row.slot} logout (${row.user})`,
-            isOverride ? `Supervisor override by ${state.operator}` : ""
-          );
-          saveLocal();
-          render();
-          showToast(isOverride ? "Supervisor override logout recorded" : "Logged out");
-        });
-      });
+      grid.querySelectorAll(".s-out").forEach(b => b.addEventListener("click", () => {
+        const row = (state.data.editorial || []).find(r => r.id === b.dataset.id);
+        if (!row) return;
+        if (!isSuperAdmin() && !isOwnRow(row)) {
+          return showToast("Access denied: only the owner or Super Admin can log out.", "error");
+        }
+        const override = isSuperAdmin() && !isOwnRow(row);
+        const reason = override ? (prompt("Override logout reason:", "Shift handover") || "Admin override") : "";
+        row.status = "COMPLETED";
+        row.endTime = new Date().toTimeString().slice(0, 5);
+        row.ts = Date.now();
+        recordAudit(override ? "OVERRIDE_LOGOUT" : "LOGOUT", "editorial", row.id, `${row.suite} logged out`, reason);
+        saveLocal(); renderAll();
+      }));
     }
 
     function renderEntries() {
-      const list = document.getElementById("entriesList");
-      const rows = visibleRows(state.activeTab);
-      if (!rows.length) {
-        list.innerHTML = `<div class="row-card"><span class="row-meta">No entries match the current filter.</span></div>`;
+      const box = document.getElementById("entriesList");
+      const u = currentAccount();
+      if (!isSuperAdmin() && !u) {
+        box.innerHTML = `<div class="bg-[#111827] border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Enter <strong class="text-slate-200">Your name</strong> to view logs tied to your account.</div>`;
         return;
       }
-
-      list.innerHTML = rows.map(r => `
-        <div class="row-card">
+      const rows = filteredRows(state.activeTab);
+      if (!rows.length) {
+        box.innerHTML = `<div class="bg-[#111827] border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">No ${TAB_LABELS[state.activeTab]} logs tied to <strong class="text-slate-200">${xmlEscape(u)}</strong> for this filter.</div>`;
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <strong>${xmlEscape(r.title || r.id)}</strong>
-            <div class="row-meta">${xmlEscape(r.date || "")} • ${xmlEscape(r.user || "")} • ${xmlEscape(r.status || "OPEN")} • ${Number(r.hours || 0).toFixed(1)}h</div>
-            ${r.notes ? `<div class="row-meta">${xmlEscape(r.notes)}</div>` : ""}
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white">${xmlEscape(r.title || r.suite || "Entry")}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${xmlEscape(r.status || "")}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">${xmlEscape(r.date)} • ${xmlEscape(r.startTime || "")} • Owner: <span class="text-slate-200">${xmlEscape(rowOwner(r))}</span> • ${xmlEscape(r.hours || 0)}h</div>
+            ${r.notes ? `<div class="text-xs text-slate-300 mt-1">${xmlEscape(r.notes)}</div>` : ""}
           </div>
-          <div class="row-actions">
-            <button type="button" data-edit-id="${xmlEscape(r.id)}">Edit</button>
+          <div class="flex gap-2">
+            <button data-id="${xmlEscape(r.id)}" class="edit-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${canModifyRow(r) ? "bg-slate-800 hover:bg-slate-700 text-white" : "bg-slate-900 text-slate-600 cursor-not-allowed"}">Edit</button>
+            ${canDeleteRow(r) ? `<button data-id="${xmlEscape(r.id)}" class="del-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">Delete</button>` : ""}
           </div>
         </div>
       `).join("");
 
-      list.querySelectorAll("[data-edit-id]").forEach(btn => {
-        btn.addEventListener("click", () => openEntryModal(btn.getAttribute("data-edit-id")));
-      });
+      box.querySelectorAll(".edit-btn").forEach(b => b.addEventListener("click", () => openEdit(state.activeTab, b.dataset.id)));
+      box.querySelectorAll(".del-btn").forEach(b => b.addEventListener("click", () => deleteRow(state.activeTab, b.dataset.id)));
     }
 
-    function render() {
-      const adminBtn = document.getElementById("adminToggleBtn");
-      adminBtn.textContent = isAdminUnlocked() ? "Admin: Unlocked" : "Admin: Locked";
-      adminBtn.className = isAdminUnlocked() ? "success" : "";
+    function renderKpis() {
+      const ed = (state.data.editorial || []).filter(r => canViewRow(r) && r.date === state.filterDate);
+      const openPasses = (state.data.equipment || []).filter(r => canViewRow(r) && r.status !== "RETURNED").length;
+      const openIssues = (state.data.issues || []).filter(r => canViewRow(r) && r.status !== "RESOLVED").length;
+      document.getElementById("kpiOpenPasses").textContent = String(openPasses);
+      document.getElementById("kpiSessions").textContent = String(ed.length);
+      document.getElementById("kpiHours").textContent = ed.reduce((a, b) => a + (Number(b.hours) || 0), 0).toFixed(1);
+      document.getElementById("kpiIssues").textContent = String(openIssues);
+    }
 
-      document.getElementById("operatorNameInput").value = state.operator;
-      document.getElementById("dateFilterInput").value = state.dateFilter;
-      document.getElementById("weekFilterInput").value = state.weekFilter;
-
-      const syncStatus = isPlaceholderSyncUrl(getSyncUrl()) ? "placeholder URL" : "endpoint configured";
-      const lastSync = state.lastSyncedAt ? ` • Last sync: ${state.lastSyncedAt}` : "";
-      document.getElementById("statusBar").textContent =
-        `Operator: ${state.operator || "—"} • Sync: ${syncStatus} • ${state.auditQueue.length} queued audit event(s)${lastSync}`;
-
-      renderTabs();
+    function renderAll() {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === state.activeTab;
+        b.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold " + (active ? "bg-sky-600 text-white" : "bg-[#111827] text-slate-300 border border-slate-800");
+      });
+      document.getElementById("suitesSection").classList.toggle("hidden", state.activeTab !== "editorial");
+      document.getElementById("adminToggleBtn").textContent = isAdminValid() ? (isSuperAdmin() ? "Admin: Unlocked (Super)" : "Admin: Unlocked") : "Admin: Locked";
+      document.getElementById("visibilityScopeBadge").textContent = isSuperAdmin() ? "Super Admin: all accounts" : `Strict account scope: ${currentAccount() || "none"}`;
+      document.getElementById("syncStatusText").textContent = `${isSuperAdmin() ? "Super Admin" : "Account-scoped"} • ${state.pendingAuditEvents.length} queued audit`;
       renderKpis();
-      renderSlots();
+      renderSuites();
       renderEntries();
     }
 
-    // --- Modals & Actions ---
-
-    function openEntryModal(recordId = null) {
-      const dlg = document.getElementById("entryDialog");
-      const existing = recordId ? (state.data[state.activeTab] || []).find(r => r.id === recordId) : null;
-
-      document.getElementById("entryDialogTitle").textContent = existing ? "Edit entry" : "New entry";
-      document.getElementById("entryIdInput").value = existing ? existing.id : "";
-      document.getElementById("entryTitleInput").value = existing ? (existing.title || "") : "";
-      document.getElementById("entryUserInput").value = existing ? (existing.user || "") : (state.operator || "");
-      document.getElementById("entryDateInput").value = existing ? (existing.date || state.dateFilter) : (state.dateFilter || new Date().toISOString().slice(0, 10));
-      document.getElementById("entryStatusInput").value = existing ? (existing.status || "OPEN") : "OPEN";
-      document.getElementById("entryHoursInput").value = existing ? (existing.hours || 0) : 0;
-      document.getElementById("entrySlotInput").value = existing ? (existing.slot || "") : "";
-      document.getElementById("entryNotesInput").value = existing ? (existing.notes || "") : "";
-      document.getElementById("deleteEntryBtn").style.display = existing ? "inline-block" : "none";
-
-      dlg.showModal();
+    function openPassModal(tab, id = null) {
+      const u = currentAccount();
+      if (!id && !u) return showToast("Enter 'Your name' first.", "error");
+      const rows = state.data[tab] || [];
+      const row = id ? rows.find(r => r.id === id) : null;
+      if (row && !canModifyRow(row)) return showToast("Access denied.", "error");
+      state.editingPassId = row ? row.id : null;
+      const catalog = tab === "church"
+        ? CHURCH_SERVICE_CATALOG.map((x, i) => ({ index: i + 1, name: x.name, qty: x.qty, conditionNow: "Condition now", issued: true, returned: false }))
+        : INVENTORY_PASS_CATALOG.map((name, i) => ({ index: i + 1, name, qty: 0, conditionNow: "Condition now", issued: false, returned: false }));
+      const items = (row && Array.isArray(row.items) && row.items.length) ? row.items : catalog;
+      document.getElementById("passModalTitle").textContent = tab === "church" ? "New Church services equipment log" : "New Equipment gate pass (JCCTV inventory)";
+      document.getElementById("passDateInput").value = row ? row.date : state.filterDate;
+      document.getElementById("passSerialInput").value = row ? (row.serial || "") : "";
+      document.getElementById("passIssuedByInput").value = row ? rowOwner(row) : u;
+      document.getElementById("passItemsList").innerHTML = items.map((it, idx) => `
+        <div class="bg-[#0b101b] border border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="font-semibold text-white">${it.index || idx + 1}. ${xmlEscape(it.name)}</div>
+          <div class="flex items-center gap-2">
+            <input data-idx="${idx}" type="number" min="0" value="${it.qty || 0}" class="p-qty w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" />
+            <label class="flex items-center gap-1"><input data-idx="${idx}" type="checkbox" class="p-iss" ${it.issued ? "checked" : ""} /> Issued</label>
+            <label class="flex items-center gap-1"><input data-idx="${idx}" type="checkbox" class="p-ret" ${it.returned ? "checked" : ""} /> Returned</label>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("passModal").classList.remove("hidden");
+      document.getElementById("passModal").classList.add("flex");
     }
 
-    function compileWeeklyRows() {
-      const rows = [];
-      TABS.forEach(t => {
-        (state.data[t.id] || []).forEach(r => {
-          if (!r || r.deleted) return;
-          if (state.weekFilter && !(r.week || "").toLowerCase().includes(state.weekFilter.toLowerCase())) return;
-          rows.push({
-            tab: t.id,
-            id: r.id,
-            date: r.date || "",
-            user: r.user || "",
-            title: r.title || "",
-            status: r.status || "",
-            hours: Number(r.hours) || 0,
-            notes: r.notes || ""
-          });
-        });
-      });
-      return rows;
+    function openEdit(tab, id = null) {
+      if (tab === "equipment" || tab === "church") return openPassModal(tab, id);
+      const u = currentAccount();
+      if (!id && !u) return showToast("Enter 'Your name' first.", "error");
+      const rows = state.data[tab] || [];
+      const row = id ? rows.find(r => r.id === id) : null;
+      if (id && !row) return;
+      if (row && !canModifyRow(row)) return showToast("Access denied: locked to owner's account.", "error");
+
+      state.editingContext = { tab, id: row ? row.id : null };
+      document.getElementById("entryModalTitle").textContent = row ? `Edit Entry (${TAB_LABELS[tab]})` : `New Entry (${TAB_LABELS[tab]})`;
+      document.getElementById("entryDateInput").value = row ? row.date : state.filterDate;
+      document.getElementById("entryOperatorInput").value = row ? rowOwner(row) : u;
+      document.getElementById("entryTitleInput").value = row ? (row.title || "") : "";
+      document.getElementById("entryExtraFieldWrap").classList.toggle("hidden", tab !== "transmission");
+      document.getElementById("entryPlatformInput").value = (row && row.platform) || "TV Broadcast";
+      document.getElementById("entryStartInput").value = row ? (row.startTime || (tab === "transmission" ? "23:35" : "21:00")) : (tab === "transmission" ? "23:35" : "21:00");
+      document.getElementById("entryEndInput").value = row ? (row.endTime || "") : "";
+      document.getElementById("entryStatusInput").value = row ? (row.status || "RUNNING") : (tab === "issues" ? "OPEN" : "RUNNING");
+      document.getElementById("entryConditionInput").value = row ? (row.condition || "Working well") : "Working well";
+      document.getElementById("entryLocationInput").value = row ? (row.location || "") : "";
+      document.getElementById("entryLeadInput").value = row ? (row.leadTechnician || "") : "";
+      document.getElementById("entryHoursInput").value = row ? (row.hours || 0) : 0;
+      document.getElementById("entryNotesInput").value = row ? (row.notes || "") : "";
+      document.getElementById("deleteEntryModalBtn").classList.toggle("hidden", !(row && canDeleteRow(row)));
+      document.getElementById("entryModal").classList.remove("hidden");
+      document.getElementById("entryModal").classList.add("flex");
     }
 
-    function toCsv(rows) {
-      if (!rows.length) return "tab,id,date,user,title,status,hours,notes\n";
-      const headers = Object.keys(rows[0]);
-      const escapeCell = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-      return [
-        headers.join(","),
-        ...rows.map(r => headers.map(h => escapeCell(r[h])).join(","))
-      ].join("\n");
+    function deleteRow(tab, id) {
+      const row = (state.data[tab] || []).find(r => r.id === id);
+      if (!row || !canDeleteRow(row)) return showToast("Access denied.", "error");
+      row.deleted = true;
+      row.deletedBy = currentAccount();
+      row.deletedAt = new Date().toISOString();
+      row.ts = Date.now();
+      recordAudit("DELETE", tab, id, `Deleted ${row.title || id}`);
+      saveLocal(); renderAll();
     }
 
-    function downloadTextFile(filename, text, mime = "text/csv;charset=utf-8") {
-      const blob = new Blob([text], { type: mime });
-      const url = URL.createObjectURL(blob);
+    function downloadDocx() {
+      const tab = state.activeTab;
+      const rows = filteredRows(tab);
+      const week = computeWeekLabel(state.filterDate);
+      const html = `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"/></head><body style="font-family:Calibri,Arial,sans-serif;">
+        <h2>JCC TV Team Equipment E-Log — ${xmlEscape(TAB_LABELS[tab])}</h2>
+        <p>${xmlEscape(week)} • Date: ${xmlEscape(state.filterDate)}</p>
+        <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+          <tr><th>Date</th><th>Title</th><th>Owner</th><th>Status</th><th>Hours</th><th>Notes</th></tr>
+          ${rows.map(r => `<tr><td>${xmlEscape(r.date)}</td><td>${xmlEscape(r.title || r.suite || "")}</td><td>${xmlEscape(rowOwner(r))}</td><td>${xmlEscape(r.status || "")}</td><td>${xmlEscape(r.hours || 0)}</td><td>${xmlEscape(r.notes || "")}</td></tr>`).join("")}
+        </table></body></html>`;
+      const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = `jcctv_${tab}_${state.filterDate}.doc`;
       a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
     }
 
-    function downloadWeeklyReportCSV() {
-      const rows = compileWeeklyRows();
-      const csv = toCsv(rows);
-      const label = (state.weekFilter || state.dateFilter || "weekly").replace(/[^a-zA-Z0-9_-]+/g, "_");
-      downloadTextFile(`jcctv-weekly-report-${label}.csv`, csv);
-      showToast(`Exported ${rows.length} weekly row(s)`);
-    }
-
-    function bindEvents() {
-      document.getElementById("operatorNameInput").addEventListener("input", e => {
-        state.operator = e.target.value;
-        saveLocal();
-        render();
+    function bind() {
+      document.getElementById("operatorName").addEventListener("input", e => {
+        state.currentUser = e.target.value;
+        enforceAccountBinding();
+        saveLocal(); renderAll();
       });
+      document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.tab; renderAll(); }));
+      document.getElementById("filterDate").addEventListener("change", e => { state.filterDate = e.target.value || "2026-12-20"; renderAll(); });
+      document.getElementById("filterMode").addEventListener("change", e => { state.filterMode = e.target.value; renderAll(); });
+      document.getElementById("newEntryBtn").addEventListener("click", () => openEdit(state.activeTab, null));
 
-      document.getElementById("dateFilterInput").addEventListener("change", e => {
-        state.dateFilter = e.target.value;
-        render();
-      });
-
-      document.getElementById("weekFilterInput").addEventListener("input", e => {
-        state.weekFilter = e.target.value;
-        render();
-      });
-
-      document.getElementById("newEntryBtn").addEventListener("click", () => openEntryModal(null));
-      document.getElementById("closeEntryDialogBtn").addEventListener("click", () => document.getElementById("entryDialog").close());
-
-      document.getElementById("entryForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const id = document.getElementById("entryIdInput").value || ("row_" + Date.now());
-        const arr = state.data[state.activeTab];
-        const idx = arr.findIndex(r => r.id === id);
-        const row = {
-          id,
-          ts: Date.now(),
-          title: document.getElementById("entryTitleInput").value.trim(),
-          user: document.getElementById("entryUserInput").value.trim(),
-          date: document.getElementById("entryDateInput").value,
+      document.getElementById("closeEntryModal").addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden"));
+      document.getElementById("cancelEntryBtn").addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden"));
+      document.getElementById("saveEntryBtn").addEventListener("click", () => {
+        const ctx = state.editingContext;
+        if (!ctx) return;
+        const list = state.data[ctx.tab] || (state.data[ctx.tab] = []);
+        const rec = {
+          title: document.getElementById("entryTitleInput").value.trim() || "Untitled",
+          date: document.getElementById("entryDateInput").value || state.filterDate,
+          weekLabel: computeWeekLabel(document.getElementById("entryDateInput").value || state.filterDate),
+          startTime: document.getElementById("entryStartInput").value,
+          endTime: document.getElementById("entryEndInput").value,
           status: document.getElementById("entryStatusInput").value,
+          condition: document.getElementById("entryConditionInput").value.trim() || "Working well",
+          location: document.getElementById("entryLocationInput").value.trim(),
+          leadTechnician: document.getElementById("entryLeadInput").value.trim(),
+          platform: document.getElementById("entryPlatformInput").value,
           hours: Number(document.getElementById("entryHoursInput").value) || 0,
-          slot: document.getElementById("entrySlotInput").value.trim(),
-          notes: document.getElementById("entryNotesInput").value.trim()
+          notes: document.getElementById("entryNotesInput").value.trim(),
+          ts: Date.now()
         };
-        if (idx >= 0) {
-          arr[idx] = Object.assign({}, arr[idx], row);
-          queueAuditEvent("UPDATE", state.activeTab, id, row.title);
+        if (ctx.id) {
+          const ex = list.find(r => r.id === ctx.id);
+          if (!ex || !canModifyRow(ex)) return showToast("Access denied.", "error");
+          Object.assign(ex, rec);
+          recordAudit("UPDATE", ctx.tab, ex.id, `Updated ${rec.title}`);
         } else {
-          arr.push(row);
-          queueAuditEvent("CREATE", state.activeTab, id, row.title);
+          const u = currentAccount();
+          if (!u) return showToast("Enter 'Your name'.", "error");
+          const id = `${ctx.tab}_${Date.now()}`;
+          list.push({ id, user: u, ...rec });
+          recordAudit("CREATE", ctx.tab, id, `Created ${rec.title}`);
         }
         saveLocal();
-        document.getElementById("entryDialog").close();
-        render();
-        showToast("Entry saved");
+        document.getElementById("entryModal").classList.add("hidden");
+        renderAll();
       });
 
-      document.getElementById("deleteEntryBtn").addEventListener("click", () => {
-        if (!isAdminUnlocked()) {
-          showToast("Unlock Admin to soft-delete entries");
-          return;
+      document.getElementById("deleteEntryModalBtn").addEventListener("click", () => {
+        if (state.editingContext && state.editingContext.id) {
+          deleteRow(state.editingContext.tab, state.editingContext.id);
+          document.getElementById("entryModal").classList.add("hidden");
         }
-        const id = document.getElementById("entryIdInput").value;
-        const row = (state.data[state.activeTab] || []).find(r => r.id === id);
-        if (!row) return;
-        row.deleted = true;
-        row.deletedBy = state.operator || "Admin";
-        row.deletedAt = new Date().toISOString();
-        row.ts = Date.now();
-        queueAuditEvent("DELETE", state.activeTab, id, row.title);
-        saveLocal();
-        document.getElementById("entryDialog").close();
-        render();
-        showToast("Entry soft-deleted");
       });
 
-      // Admin dialog
+      document.getElementById("closePassModal").addEventListener("click", () => document.getElementById("passModal").classList.add("hidden"));
+      document.getElementById("cancelPassBtn").addEventListener("click", () => document.getElementById("passModal").classList.add("hidden"));
+      document.getElementById("tickAllReturnedBtn").addEventListener("click", () => {
+        document.querySelectorAll("#passItemsList .p-ret").forEach(cb => { cb.checked = true; });
+      });
+      document.getElementById("savePassBtn").addEventListener("click", () => {
+        const tab = state.activeTab;
+        const u = currentAccount();
+        const items = Array.from(document.querySelectorAll("#passItemsList > div")).map((el, i) => ({
+          index: i + 1,
+          name: el.querySelector(".font-semibold").textContent.replace(/^\d+\.\s*/, ""),
+          qty: Number(el.querySelector(".p-qty").value) || 0,
+          issued: el.querySelector(".p-iss").checked,
+          returned: el.querySelector(".p-ret").checked
+        }));
+        const allReturned = items.filter(x => x.issued).every(x => x.returned);
+        const rec = {
+          title: `${TAB_LABELS[tab]} — ${document.getElementById("passSerialInput").value || u}`,
+          serial: document.getElementById("passSerialInput").value.trim(),
+          date: document.getElementById("passDateInput").value || state.filterDate,
+          weekLabel: computeWeekLabel(document.getElementById("passDateInput").value || state.filterDate),
+          status: allReturned ? "RETURNED" : "OPEN",
+          items, ts: Date.now()
+        };
+        if (state.editingPassId) {
+          const ex = (state.data[tab] || []).find(r => r.id === state.editingPassId);
+          if (!ex || !canModifyRow(ex)) return showToast("Access denied.", "error");
+          Object.assign(ex, rec);
+        } else {
+          state.data[tab].push({ id: `${tab}_${Date.now()}`, user: u, ...rec });
+        }
+        saveLocal();
+        document.getElementById("passModal").classList.add("hidden");
+        renderAll();
+      });
+
       document.getElementById("adminToggleBtn").addEventListener("click", () => {
-        document.getElementById("adminPinInput").value = state.adminPin || "";
-        document.getElementById("adminDialog").showModal();
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminModal").classList.remove("hidden");
+        document.getElementById("adminModal").classList.add("flex");
       });
-      document.getElementById("closeAdminDialogBtn").addEventListener("click", () => document.getElementById("adminDialog").close());
+      document.getElementById("closeAdminModal").addEventListener("click", () => document.getElementById("adminModal").classList.add("hidden"));
       document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+        const u = currentAccount();
         const pin = document.getElementById("adminPinInput").value.trim();
-        if (pin.length < 4) {
-          showToast("Enter at least 4 characters for Admin PIN");
-          return;
-        }
+        if (!u) return showToast("Enter 'Your name' first.", "error");
+        if (!pin) return showToast("Enter Admin PIN.", "error");
         state.adminPin = pin;
-        localStorage.setItem(ADMIN_PIN_KEY, pin);
-        document.getElementById("adminDialog").close();
-        render();
-        showToast("Admin mode unlocked");
+        state.adminUnlocked = true;
+        state.adminUnlockedAccount = normalizeName(u);
+        document.getElementById("adminModal").classList.add("hidden");
+        renderAll();
+        showToast(`Admin unlocked for ${u}`, "success");
       });
       document.getElementById("lockAdminBtn").addEventListener("click", () => {
-        state.adminPin = "";
-        localStorage.removeItem(ADMIN_PIN_KEY);
-        document.getElementById("adminDialog").close();
-        render();
-        showToast("Admin mode locked");
-      });
-      document.getElementById("restoreDeletedBtn").addEventListener("click", () => {
-        if (!isAdminUnlocked()) {
-          showToast("Admin PIN required");
-          return;
-        }
-        let restored = 0;
-        TABS.forEach(t => {
-          (state.data[t.id] || []).forEach(r => {
-            if (r && r.deleted) {
-              delete r.deleted;
-              delete r.deletedBy;
-              delete r.deletedAt;
-              r.ts = Date.now();
-              restored++;
-            }
-          });
-        });
-        saveLocal();
-        render();
-        showToast(`Restored ${restored} row(s)`);
+        state.adminUnlocked = false; state.adminUnlockedAccount = ""; state.adminPin = "";
+        document.getElementById("adminModal").classList.add("hidden");
+        renderAll();
       });
 
-      // Sync & JSON dialog
       document.getElementById("syncModalBtn").addEventListener("click", () => {
-        const input = document.getElementById("syncUrlInput");
-        input.value = getSyncUrl();
-        input.disabled = !isAdminUnlocked();
-        document.getElementById("jsonSnapshotArea").value = JSON.stringify(state.data, null, 2);
-        document.getElementById("syncDialog").showModal();
+        document.getElementById("syncUrlInput").value = state.syncUrl;
+        document.getElementById("jsonSnapshotBox").value = isAdminValid() ? JSON.stringify(state.data, null, 2) : "Unlock Admin for this account to view full JSON.";
+        document.getElementById("syncModal").classList.remove("hidden");
+        document.getElementById("syncModal").classList.add("flex");
       });
-      document.getElementById("closeSyncDialogBtn").addEventListener("click", () => document.getElementById("syncDialog").close());
-
-      document.getElementById("saveSyncUrlBtn").addEventListener("click", () => {
-        if (!isAdminUnlocked()) {
-          showToast("Admin required to change Sync URL");
-          return;
-        }
-        const val = document.getElementById("syncUrlInput").value.trim();
-        localStorage.setItem(SYNC_URL_KEY, val);
-        render();
-        showToast("Sync URL saved");
+      document.getElementById("closeSyncModal").addEventListener("click", () => document.getElementById("syncModal").classList.add("hidden"));
+      document.getElementById("saveUrlBtn").addEventListener("click", () => {
+        if (!isAdminValid()) return showToast("Admin required.", "error");
+        state.syncUrl = document.getElementById("syncUrlInput").value.trim() || DEFAULT_SYNC_URL;
+        saveLocal(); showToast("Sync URL saved", "success");
       });
-
-      document.getElementById("resetSyncUrlBtn").addEventListener("click", () => {
-        if (!isAdminUnlocked()) {
-          showToast("Admin required to reset Sync URL");
-          return;
-        }
-        localStorage.setItem(SYNC_URL_KEY, DEFAULT_SYNC_URL);
-        document.getElementById("syncUrlInput").value = DEFAULT_SYNC_URL;
-        render();
-        showToast("Reset to default URL");
+      document.getElementById("copyJsonBtn").addEventListener("click", () => {
+        if (!isAdminValid()) return showToast("Admin required.", "error");
+        navigator.clipboard?.writeText(document.getElementById("jsonSnapshotBox").value);
+        showToast("JSON copied", "success");
       });
-
-      document.getElementById("testSheetGetBtn").addEventListener("click", async () => {
-        try {
-          const payload = await testSheetGet();
-          const remoteData = (payload && payload.data && typeof payload.data === "object") ? payload.data : payload;
-          if (remoteData && typeof remoteData === "object") {
-            state.data = mergeDatasets(state.data, remoteData);
-            state.lastSyncedAt = new Date().toLocaleTimeString();
-            saveLocal();
-            document.getElementById("jsonSnapshotArea").value = JSON.stringify(state.data, null, 2);
-            render();
-          }
-          showToast("Sheet GET OK — merged latest logs");
-        } catch (err) {
-          showSyncError("Sheet GET failed", err);
-        }
-      });
-
-      document.getElementById("pushSheetBtn").addEventListener("click", async () => {
-        try {
-          const res = await pushToSheet({
-            updatedAt: new Date().toISOString(),
-            data: state.data,
-            auditEvents: state.auditQueue,
-            adminPin: state.adminPin || ""
-          });
-          state.auditQueue = [];
-          state.lastSyncedAt = new Date().toLocaleTimeString();
-          saveLocal();
-          render();
-          showToast(res && res.warning ? res.warning : "Pushed to Google Sheets");
-        } catch (err) {
-          showSyncError("Push failed", err);
-        }
-      });
-
-      document.getElementById("copyJsonBtn").addEventListener("click", async () => {
-        const text = document.getElementById("jsonSnapshotArea").value;
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast("JSON copied");
-        } catch (_) {
-          showToast("Copy failed — select and copy manually");
-        }
-      });
-
       document.getElementById("importJsonBtn").addEventListener("click", () => {
-        if (!isAdminUnlocked()) {
-          showToast("Admin required to import JSON");
-          return;
-        }
-        const raw = document.getElementById("jsonSnapshotArea").value;
-        const parsed = safeJsonParse(raw, null);
-        if (!parsed || typeof parsed !== "object") {
-          showToast("Invalid JSON");
-          return;
-        }
-        state.data = mergeDatasets(createEmptyData(), parsed);
-        queueAuditEvent("IMPORT", "all", "", "Imported JSON snapshot");
-        saveLocal();
-        render();
-        showToast("JSON imported");
-      });
-
-      // Exports & Share
-      document.getElementById("exportCsvBtn").addEventListener("click", () => {
-        downloadTextFile(`jcctv-${state.activeTab}-${state.dateFilter || "all"}.csv`, toCsv(visibleRows(state.activeTab)));
-        showToast("CSV downloaded");
-      });
-
-      document.getElementById("weeklyReportBtn").addEventListener("click", () => {
-        const rows = compileWeeklyRows();
-        const totalHours = rows.reduce((s, r) => s + r.hours, 0);
-        document.getElementById("reportSummaryText").textContent =
-          `Compiled ${rows.length} record(s) • Total hours: ${totalHours.toFixed(1)}`;
-        document.getElementById("reportPreviewArea").value = JSON.stringify(rows, null, 2);
-        document.getElementById("reportDialog").showModal();
-      });
-      document.getElementById("closeReportDialogBtn").addEventListener("click", () => document.getElementById("reportDialog").close());
-      document.getElementById("downloadReportCsvBtn").addEventListener("click", downloadWeeklyReportCSV);
-
-      document.getElementById("shareLinkBtn").addEventListener("click", async () => {
+        if (!isAdminValid()) return showToast("Admin required.", "error");
         try {
-          await navigator.clipboard.writeText(window.location.href);
-          showToast("Share link copied");
-        } catch (_) {
-          showToast(window.location.href);
-        }
+          state.data = JSON.parse(document.getElementById("jsonSnapshotBox").value);
+          saveLocal(); renderAll(); showToast("JSON imported", "success");
+        } catch (_) { showToast("Invalid JSON", "error"); }
+      });
+
+      document.getElementById("shareLinkBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(location.href);
+        showToast("Link copied", "success");
+      });
+      document.getElementById("weeklyReportBtn").addEventListener("click", () => {
+        const week = computeWeekLabel(state.filterDate);
+        const lines = TABS.map(t => `${TAB_LABELS[t]}: ${filteredRows(t).length} entry(s)`).join("\n");
+        document.getElementById("weeklyModalTitle").textContent = `Weekly report — ${week}`;
+        document.getElementById("weeklyReportBody").textContent = lines;
+        document.getElementById("weeklyModal").classList.remove("hidden");
+        document.getElementById("weeklyModal").classList.add("flex");
+      });
+      document.getElementById("closeWeeklyModal").addEventListener("click", () => document.getElementById("weeklyModal").classList.add("hidden"));
+      document.getElementById("weeklyDocxBtn").addEventListener("click", downloadDocx);
+      document.getElementById("exportDocxBtn").addEventListener("click", downloadDocx);
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = filteredRows(state.activeTab);
+        const headers = ["id", "date", "user", "title", "status", "hours", "notes"];
+        const csv = [headers.join(",")].concat(rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = `jcctv_${state.activeTab}_${state.filterDate}.csv`;
+        a.click();
       });
     }
 
-    function init() {
+    window.addEventListener("DOMContentLoaded", () => {
       loadLocal();
-      bindEvents();
-      render();
-    }
-
-    init();
+      document.getElementById("operatorName").value = state.currentUser;
+      document.getElementById("filterDate").value = state.filterDate;
+      document.getElementById("syncUrlInput").value = state.syncUrl;
+      bind();
+      renderAll();
+    });
   </script>
 </body>
 </html>
