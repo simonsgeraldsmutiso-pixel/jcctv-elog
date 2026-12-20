@@ -121,7 +121,7 @@
         type="button"
         class="bg-[#1f2937] hover:bg-gray-700 border border-blue-400/40 text-blue-100 text-sm font-medium rounded-lg px-4 py-2 transition"
       >
-        My weekly log
+        Generate weekly log
       </button>
       <button
         id="downloadCsvBtn"
@@ -174,8 +174,10 @@
           <select id="weeklyUserFilter" class="bg-[#0b0f17] border border-gray-700 text-white text-xs rounded-lg px-2.5 py-1.5">
             <option value="__ALL__">All users (compiled)</option>
           </select>
+          <button id="generateWeeklyBtn" type="button" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg">Generate report</button>
           <button id="copyWeeklySummaryBtn" type="button" class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-white rounded-lg">Copy summary</button>
           <button id="downloadWeeklyCsvBtn" type="button" class="px-3 py-1.5 text-xs font-semibold bg-[#5a7fc8] hover:bg-[#4b70b8] text-white rounded-lg">Download Weekly CSV</button>
+          <button id="downloadWeeklyDocxBtn" type="button" class="px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg">Download DOCX</button>
           <button id="closeWeeklyReportModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
       </div>
@@ -428,8 +430,10 @@
       const STORAGE_SYNC_KEY = "jcctv_canvas_sync_url";
       const STORAGE_ADMIN_PIN_KEY = "jcctv_elog_admin_pin";
       const STORAGE_ADMIN_UNLOCKED_KEY = "jcctv_elog_admin_unlocked";
+      const STORAGE_ADMIN_OWNER_KEY = "jcctv_elog_admin_owner";
+      const STORAGE_ADMIN_ACCOUNT_KEY = "jcctv_elog_admin_account";
       const DEFAULT_ADMIN_PIN = "JCC2026";
-
+      const DEFAULT_ADMIN_ACCOUNT = "SIMON";
       const TABS = [
         { id: "ob", label: "OB Equipment" },
         { id: "church", label: "Church Services" },
@@ -698,15 +702,39 @@
       function requireAccountName(actionLabel) {
         const me = normalizeName(getUserName());
         if (!me || me === "unknown") {
-          showToast(`Enter your name at the top first to ${actionLabel}.`);
+          showToast(`Enter your name at the top to ${actionLabel}.`);
           document.getElementById("userNameInput").focus();
           return false;
         }
         return true;
       }
 
+      function getAdminAccount() {
+        return (localStorage.getItem(STORAGE_ADMIN_ACCOUNT_KEY) || DEFAULT_ADMIN_ACCOUNT).trim();
+      }
+
+      function isAuthorizedAdminAccount(name) {
+        return normalizeName(name) === normalizeName(getAdminAccount());
+      }
+
+      function enforceAdminAccountConsistency(notifyIfLocked) {
+        const unlocked = sessionStorage.getItem(STORAGE_ADMIN_UNLOCKED_KEY) === "1";
+        const adminOwner = normalizeName(sessionStorage.getItem(STORAGE_ADMIN_OWNER_KEY) || "");
+        const currentUser = normalizeName(getUserName());
+        if (unlocked && (!adminOwner || currentUser !== adminOwner || !isAuthorizedAdminAccount(currentUser))) {
+          sessionStorage.removeItem(STORAGE_ADMIN_UNLOCKED_KEY);
+          sessionStorage.removeItem(STORAGE_ADMIN_OWNER_KEY);
+          closeWeeklyReportModal();
+          if (notifyIfLocked) {
+            showToast("Account changed — reverted to standard account (Admin locked).");
+          }
+          return false;
+        }
+        return unlocked;
+      }
+
       function isAdminUnlocked() {
-        return sessionStorage.getItem(STORAGE_ADMIN_UNLOCKED_KEY) === "1";
+        return enforceAdminAccountConsistency(false);
       }
 
       function getAdminPin() {
@@ -725,7 +753,7 @@
         }
         const repBtn = document.getElementById("weeklyReportBtn");
         if (repBtn) {
-          repBtn.textContent = isAdminUnlocked() ? "Weekly report (Admin)" : "My weekly log";
+          repBtn.textContent = isAdminUnlocked() ? "Generate weekly log (Admin)" : "Generate my weekly log";
         }
       }
 
@@ -830,7 +858,9 @@
 
       function renderStatus() {
         const bar = document.getElementById("syncStatusBar");
-        const roleLabel = isAdminUnlocked() ? "Admin unlocked (all accounts)" : `My account only (${getUserName()})`;
+        const roleLabel = isAdminUnlocked()
+          ? `Admin unlocked (${getUserName()})`
+          : `Standard account (${getUserName()}) • Non-admin name switch auto-locks Admin`;
         bar.textContent = `${roleLabel} • Sync endpoint configured (local cache active) • ${lastSyncMessage}`;
       }
 
@@ -1032,6 +1062,16 @@
         });
       }
 
+      function renderAll() {
+        enforceAdminAccountConsistency(false);
+        updateAdminButton();
+        renderTabs();
+        renderKPIs();
+        renderEditorialBoard();
+        renderEntries();
+        renderStatus();
+      }
+
       function compileWeeklyPerUserReport(weekStr, selectedUserKey, selectedTeamKey) {
         const range = weekRangeFromInput(weekStr);
         const teamKey = selectedTeamKey || "__ALL_TEAMS__";
@@ -1054,6 +1094,9 @@
                 user: owner,
                 totalEntries: 0,
                 editorialHours: 0,
+                equipmentHandled: 0,
+                servicesShot: 0,
+                editedShows: 0,
                 openPasses: 0,
                 openChallenges: 0,
                 sections: {}
@@ -1063,8 +1106,16 @@
             const bucket = byUser[key];
             bucket.totalEntries += 1;
             bucket.sections[t.id].push(r);
-            if (t.id === "editorial") bucket.editorialHours += calcHours(r.startTime, r.endTime);
-            if (isPassTab(t.id) && (r.status === "RUNNING" || !r.dateReturned)) bucket.openPasses += 1;
+            if (t.id === "editorial") {
+              bucket.editorialHours += calcHours(r.startTime, r.endTime);
+              bucket.editedShows += 1;
+            }
+            if (t.id === "church" || t.id === "ob") bucket.servicesShot += 1;
+            if (isPassTab(t.id)) {
+              const issuedCount = (r.items || []).filter((it) => it.issued).length;
+              bucket.equipmentHandled += issuedCount || 1;
+              if (r.status === "RUNNING" || !r.dateReturned) bucket.openPasses += 1;
+            }
             if (t.id === "issues" && (r.status === "OPEN" || r.status === "RUNNING")) bucket.openChallenges += 1;
           });
         });
@@ -1083,19 +1134,21 @@
         ];
 
         filteredUsers.forEach((u) => {
-          textLines.push(`=== USER: ${u.user} (${u.totalEntries} logs | ${u.editorialHours.toFixed(1)}h editorial | ${u.openPasses} open passes | ${u.openChallenges} open challenges) ===`);
+          textLines.push(`=== USER: ${u.user} (${u.totalEntries} logs | ${u.editedShows} edited shows / ${u.editorialHours.toFixed(1)}h | ${u.servicesShot} services shot | ${u.equipmentHandled} equipment handled | ${u.openPasses} open passes | ${u.openChallenges} open challenges) ===`);
           targetTabs.forEach((t) => {
             const rows = u.sections[t.id] || [];
             if (!rows.length) return;
             textLines.push(`  [${t.label}]`);
             rows.forEach((r) => {
               if (isPassTab(t.id)) {
-                const issuedCount = (r.items || []).filter((it) => it.issued).length;
+                const issuedItems = (r.items || []).filter((it) => it.issued);
                 const returnedCount = (r.items || []).filter((it) => it.returned).length;
-                textLines.push(`    - ${r.date} | ${r.serialNo || "Pass"} | ${r.issuedTo || r.purpose || "Equipment"} | ${issuedCount} issued / ${returnedCount} returned | ${r.status || "RUNNING"}`);
+                const names = issuedItems.slice(0, 5).map((it) => `${it.name} x${it.qty || 1}`).join(", ");
+                textLines.push(`    - ${r.date} | ${r.serialNo || "Pass"} | ${r.issuedTo || r.purpose || "Equipment"} | ${issuedItems.length} issued (${names || "—"}) / ${returnedCount} returned | ${r.status || "RUNNING"}`);
               } else {
                 const hrs = t.id === "editorial" ? ` (${calcHours(r.startTime, r.endTime).toFixed(1)}h)` : "";
-                textLines.push(`    - ${r.date} | ${r.title} | ${r.status || "—"}${hrs}`);
+                const extra = [r.project, r.platform, r.location, r.condition].filter(Boolean).join(" • ");
+                textLines.push(`    - ${r.date} | ${r.title}${hrs} | ${r.status || "—"}${extra ? ` | ${extra}` : ""}`);
               }
             });
           });
@@ -1163,7 +1216,9 @@
               <h4 class="text-sm font-bold text-white">${escapeHtml(u.user)}</h4>
               <div class="flex flex-wrap gap-2 text-xs text-gray-300">
                 <span class="px-2 py-0.5 rounded bg-gray-800">${u.totalEntries} logs</span>
-                <span class="px-2 py-0.5 rounded bg-gray-800">${u.editorialHours.toFixed(1)}h edit</span>
+                <span class="px-2 py-0.5 rounded bg-gray-800">${u.editedShows} edited shows (${u.editorialHours.toFixed(1)}h)</span>
+                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">${u.servicesShot} services shot</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">${u.equipmentHandled} equipment handled</span>
                 <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${u.openPasses} open passes</span>
                 <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${u.openChallenges} open challenges</span>
               </div>
@@ -1178,12 +1233,14 @@
                     <ul class="space-y-1 text-xs text-gray-300 pl-3 border-l border-gray-800">
                       ${rows.map((r) => {
                         if (isPassTab(t.id)) {
-                          const issuedCount = (r.items || []).filter((it) => it.issued).length;
+                          const issuedItems = (r.items || []).filter((it) => it.issued);
                           const returnedCount = (r.items || []).filter((it) => it.returned).length;
-                          return `<li><span class="text-gray-400">${escapeHtml(r.date)}</span> • <strong>${escapeHtml(r.serialNo || "Gate Pass")}</strong> — ${escapeHtml(r.issuedTo || r.purpose || "Equipment")} (${issuedCount} issued, ${returnedCount} returned) • <span class="text-blue-300">${escapeHtml(r.status || "RUNNING")}</span></li>`;
+                          const itemPreview = issuedItems.slice(0, 6).map((it) => `${escapeHtml(it.name)} (x${it.qty || 1})`).join(", ");
+                          return `<li><span class="text-gray-400">${escapeHtml(r.date)}</span> • <strong>${escapeHtml(r.serialNo || "Gate Pass")}</strong> — ${escapeHtml(r.issuedTo || r.purpose || "Equipment")} • ${issuedItems.length} issued, ${returnedCount} returned • <span class="text-blue-300">${escapeHtml(r.status || "RUNNING")}</span>${itemPreview ? `<div class="text-[11px] text-gray-400 pl-2">Items: ${itemPreview}${issuedItems.length > 6 ? "…" : ""}</div>` : ""}</li>`;
                         }
                         const hrs = t.id === "editorial" ? ` • ${calcHours(r.startTime, r.endTime).toFixed(1)}h` : "";
-                        return `<li><span class="text-gray-400">${escapeHtml(r.date)}</span> • <strong>${escapeHtml(r.title)}</strong>${hrs} • <span class="text-blue-300">${escapeHtml(r.status || "—")}</span></li>`;
+                        const meta = [r.project, r.platform, r.location, r.condition].filter(Boolean).join(" • ");
+                        return `<li><span class="text-gray-400">${escapeHtml(r.date)}</span> • <strong>${escapeHtml(r.title)}</strong>${hrs} • <span class="text-blue-300">${escapeHtml(r.status || "—")}</span>${meta ? `<span class="text-gray-400"> — ${escapeHtml(meta)}</span>` : ""}</li>`;
                       }).join("")}
                     </ul>
                   </div>
@@ -1244,13 +1301,169 @@
         a.click();
       }
 
-      function renderAll() {
-        renderTabs();
-        renderKPIs();
-        renderEditorialBoard();
-        renderEntries();
-        renderStatus();
-        updateAdminButton();
+      // Minimal RFC 1952 CRC-32 + Stored ZIP builder to generate a real .docx (WordprocessingML) file offline
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+          }
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipStore(files) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        files.forEach((f) => {
+          const nameBytes = encoder.encode(f.name);
+          const dataBytes = typeof f.data === "string" ? encoder.encode(f.data) : f.data;
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(8, 0, true); // STORE
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lh.set(nameBytes, 30);
+
+          localParts.push(lh, dataBytes);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + size;
+        });
+
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        });
+      }
+
+      function xmlEscape(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function downloadWeeklyDOCX() {
+        const admin = isAdminUnlocked();
+        const currentUserKey = normalizeName(getUserName());
+        if (!admin && (!currentUserKey || currentUserKey === "unknown")) {
+          showToast("Enter your name at the top first to download your weekly DOCX.");
+          document.getElementById("userNameInput").focus();
+          return;
+        }
+        const weekVal = document.getElementById("weekFilter").value || isoWeekFromDateStr(document.getElementById("dateFilter").value);
+        const selectedUserKey = admin ? (document.getElementById("weeklyUserFilter").value || "__ALL__") : currentUserKey;
+        const selectedTeamKey = document.getElementById("weeklyTeamFilter").value || "__ALL_TEAMS__";
+        const report = compileWeeklyPerUserReport(weekVal, selectedUserKey, selectedTeamKey);
+
+        const paras = [];
+        const addPara = (text, bold, size) => {
+          const rPr = `${bold ? "<w:b/>" : ""}${size ? `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>` : ""}`;
+          paras.push(`<w:p><w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`);
+        };
+
+        addPara("JCC TV Team Equipment E-Log — Weekly Compiled Report", true, 32);
+        addPara(`Team: ${report.teamLabel} | Week: ${report.range.label} (${report.range.start} to ${report.range.end}) | Generated by: ${getUserName()}`, false, 20);
+        addPara("", false, 20);
+
+        if (!report.filteredUsers.length) {
+          addPara("No entries found for this week/team/user selection.", false, 22);
+        } else {
+          report.filteredUsers.forEach((u) => {
+            addPara(`Account: ${u.user}`, true, 26);
+            addPara(
+              `Summary: ${u.totalEntries} logs | ${u.editedShows} edited shows (${u.editorialHours.toFixed(1)}h) | ${u.servicesShot} services shot | ${u.equipmentHandled} equipment handled | ${u.openPasses} open passes | ${u.openChallenges} open challenges`,
+              false,
+              20
+            );
+            report.targetTabs.forEach((t) => {
+              const rows = u.sections[t.id] || [];
+              if (!rows.length) return;
+              addPara(`  ${t.label} (${rows.length})`, true, 22);
+              rows.forEach((r) => {
+                if (isPassTab(t.id)) {
+                  const issuedItems = (r.items || []).filter((it) => it.issued);
+                  const returnedCount = (r.items || []).filter((it) => it.returned).length;
+                  const itemNames = issuedItems.map((it) => `${it.name} x${it.qty || 1}`).join(", ");
+                  addPara(
+                    `    - ${r.date} | Pass ${r.serialNo || "—"} | To: ${r.issuedTo || r.purpose || "—"} | Issued: ${issuedItems.length}, Returned: ${returnedCount} | Status: ${r.status || "RUNNING"}${itemNames ? ` | Items: ${itemNames}` : ""}`,
+                    false,
+                    19
+                  );
+                } else {
+                  const hrs = t.id === "editorial" ? ` (${calcHours(r.startTime, r.endTime).toFixed(1)}h)` : "";
+                  const extra = [r.project, r.platform, r.location, r.condition, r.notes].filter(Boolean).join(" | ");
+                  addPara(`    - ${r.date} | ${r.title}${hrs} | ${r.status || "—"}${extra ? ` | ${extra}` : ""}`, false, 19);
+                }
+              });
+            });
+            addPara("", false, 20);
+          });
+        }
+
+        const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+        const rels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+        const docXml = `<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>${paras.join("")}</w:body>
+</w:document>`;
+
+        const blob = buildZipStore([
+          { name: "[Content_Types].xml", data: contentTypes },
+          { name: "_rels/.rels", data: rels },
+          { name: "word/document.xml", data: docXml }
+        ]);
+
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        const teamSlug = selectedTeamKey === "__ALL_TEAMS__" ? "combined_teams" : selectedTeamKey;
+        const userSlug = selectedUserKey === "__ALL__" ? "all_users" : selectedUserKey;
+        a.download = `jcctv_weekly_${teamSlug}_${report.range.label}_${userSlug}.docx`;
+        a.click();
+        showToast("Weekly DOCX report downloaded");
       }
 
       function quickLogin(suite) {
@@ -1532,22 +1745,33 @@
 
         const userInput = document.getElementById("userNameInput");
         userInput.value = localStorage.getItem(STORAGE_USER_KEY) || "";
-        userInput.addEventListener("input", () => {
-          localStorage.setItem(STORAGE_USER_KEY, userInput.value.trim());
+        const handleUserChange = () => {
+          const nextName = userInput.value.trim();
+          localStorage.setItem(STORAGE_USER_KEY, nextName);
+          enforceAdminAccountConsistency(true);
           renderAll();
-        });
+        };
+        userInput.addEventListener("input", handleUserChange);
+        userInput.addEventListener("change", handleUserChange);
 
         document.getElementById("adminToggleBtn").addEventListener("click", openAdminModal);
         document.getElementById("closeAdminModal").addEventListener("click", closeAdminModal);
         document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+          if (!requireAccountName("unlock Admin mode")) return;
+          const currentUser = getUserName();
+          if (!isAuthorizedAdminAccount(currentUser)) {
+            showToast(`Only the designated Admin account (${getAdminAccount()}) can unlock Admin mode.`);
+            return;
+          }
           const entered = document.getElementById("adminPinInput").value.trim();
           if (entered === getAdminPin()) {
             sessionStorage.setItem(STORAGE_ADMIN_UNLOCKED_KEY, "1");
-            recordAudit("ADMIN_UNLOCK", "system", "", "Admin mode unlocked", "");
+            sessionStorage.setItem(STORAGE_ADMIN_OWNER_KEY, currentUser);
+            recordAudit("ADMIN_UNLOCK", "system", "", `Admin mode unlocked by ${currentUser}`, "");
             closeAdminModal();
             renderAll();
             pushSync();
-            showToast("Admin mode unlocked");
+            showToast(`Admin mode unlocked for ${currentUser}`);
           } else {
             showToast("Incorrect Admin PIN");
           }
@@ -1626,6 +1850,15 @@
         weekFilter.addEventListener("change", renderAll);
         document.getElementById("scopeFilter").addEventListener("change", renderAll);
         document.getElementById("weeklyReportBtn").addEventListener("click", openWeeklyReportModal);
+        document.getElementById("generateWeeklyBtn").addEventListener("click", () => {
+          const weekVal = document.getElementById("weekFilter").value || isoWeekFromDateStr(document.getElementById("dateFilter").value);
+          const teamVal = document.getElementById("weeklyTeamFilter").value || "__ALL_TEAMS__";
+          const userVal = isAdminUnlocked()
+            ? (document.getElementById("weeklyUserFilter").value || "__ALL__")
+            : normalizeName(getUserName());
+          renderWeeklyReportBody(weekVal, userVal, teamVal);
+          showToast(isAdminUnlocked() ? "Compiled weekly E-Log report generated" : "Your weekly E-Log report generated");
+        });
         document.getElementById("weeklyTeamFilter").addEventListener("change", (e) => {
           const weekVal = document.getElementById("weekFilter").value || isoWeekFromDateStr(document.getElementById("dateFilter").value);
           const teamVal = e.target.value || "__ALL_TEAMS__";
@@ -1645,6 +1878,7 @@
         });
         document.getElementById("closeWeeklyReportModal").addEventListener("click", closeWeeklyReportModal);
         document.getElementById("downloadWeeklyCsvBtn").addEventListener("click", downloadWeeklyCSV);
+        document.getElementById("downloadWeeklyDocxBtn").addEventListener("click", downloadWeeklyDOCX);
         document.getElementById("copyWeeklySummaryBtn").addEventListener("click", () => {
           if (!lastCompiledWeeklyText) {
             showToast("Open the weekly log report first.");
