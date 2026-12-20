@@ -201,11 +201,91 @@
           <input id="passSerialInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
         </div>
         <div>
-          <label class="text-slate-400 block mb-1">Issued by (account)</label>
+          <label class="text-slate-400 block mb-1">Issued by</label>
           <input id="passIssuedByInput" type="text" readonly class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-300" />
         </div>
       </div>
-      <div id="passItemsList" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
+      <div id="passMetaEquipment" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="sm:col-span-3">
+          <label class="text-slate-400 block mb-1">Production / purpose</label>
+          <input id="passPurposeInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Issued to (borrower)</label>
+          <input id="passIssuedToInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-slate-400 block mb-1">Security officer name</label>
+          <input id="passSecurityOfficerInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+      </div>
+      <div id="passMetaChurch" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Service day / programme</label>
+          <select id="passServiceDayInput" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="-">-</option>
+            <option value="Sunday Service">Sunday Service</option>
+            <option value="Midweek Service">Midweek Service</option>
+            <option value="Kesha / Overnight">Kesha / Overnight</option>
+            <option value="Special Broadcast">Special Broadcast</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Logged out at service</label>
+          <select id="passLoggedOutServiceInput" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="-">-</option>
+            <option value="1st Service">1st Service</option>
+            <option value="2nd Service">2nd Service</option>
+            <option value="3rd Service">3rd Service</option>
+            <option value="Evening Service">Evening Service</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Issued to (borrower)</label>
+          <input id="passChurchIssuedToInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div class="sm:col-span-3">
+          <label class="text-slate-400 block mb-1">Security officer name</label>
+          <input id="passChurchSecurityInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs text-slate-300 select-none">
+        <input id="showOnlyIssuedToggle" type="checkbox" class="rounded border-slate-700 bg-[#0b101b]" />
+        <span>Show only issued items</span>
+      </label>
+      <div id="passItemsList" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-800">
+        <div class="sm:col-span-2">
+          <label class="text-slate-400 block mb-1">Other items not listed (describe)</label>
+          <input id="passOtherItemsInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div id="passLoggedInServiceWrap" class="hidden sm:col-span-2">
+          <label class="text-slate-400 block mb-1">Logged in at service</label>
+          <select id="passLoggedInServiceInput" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="-">-</option>
+            <option value="1st Service">1st Service</option>
+            <option value="2nd Service">2nd Service</option>
+            <option value="3rd Service">3rd Service</option>
+            <option value="Evening Service">Evening Service</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Equipment returned by</label>
+          <input id="passReturnedByInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Date returned</label>
+          <input id="passDateReturnedInput" type="date" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-slate-400 block mb-1">Security check on return (name)</label>
+          <input id="passReturnSecurityInput" type="text" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-slate-400 block mb-1">Details</label>
+          <textarea id="passDetailsInput" rows="2" class="w-full bg-[#0b101b] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"></textarea>
+        </div>
+      </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
         <button id="tickAllReturnedBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Tick all issued as returned</button>
         <div class="flex gap-2">
@@ -326,6 +406,24 @@
       { name: "JVC CAMERA CHARGER", qty: 1 }, { name: "CAMERA TRIPODS", qty: 3 },
       { name: "SAMSUNG SD CARD 250GB", qty: 1 }, { name: "SANDISK SD CARD 250GB (BLACK)", qty: 1 }
     ];
+
+    function getCatalogSection(tab, index) {
+      if (tab === "church") return index === 0 ? "CHURCH SERVICE'S EQUIPMENT" : "";
+      if (index === 0) return "PHOTOGRAPHY";
+      if (index === 16) return "SOUND";
+      if (index === 32) return "CAMERAS";
+      if (index === 55) return "GALLERY / SWITCHING";
+      if (index === 62) return "OTHER EQUIPMENT";
+      return "";
+    }
+
+    function conditionSelectHtml(cls, value) {
+      const opts = ["Condition now", "Good", "Fair", "Faulty / Needs repair", "Missing"];
+      const current = value || "Condition now";
+      return `<select class="${cls} bg-[#0b101b] border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 min-w-[132px]">` +
+        opts.map(o => `<option value="${xmlEscape(o)}" ${o === current ? "selected" : ""}>${xmlEscape(o)}</option>`).join("") +
+        `</select>`;
+    }
 
     function buildDefaultSeedData() {
       const date = "2026-12-20";
@@ -599,24 +697,81 @@
       const row = id ? rows.find(r => r.id === id) : null;
       if (row && !canModifyRow(row)) return showToast("Access denied.", "error");
       state.editingPassId = row ? row.id : null;
-      const catalog = tab === "church"
-        ? CHURCH_SERVICE_CATALOG.map((x, i) => ({ index: i + 1, name: x.name, qty: x.qty, conditionNow: "Condition now", issued: true, returned: false }))
-        : INVENTORY_PASS_CATALOG.map((name, i) => ({ index: i + 1, name, qty: 0, conditionNow: "Condition now", issued: false, returned: false }));
+      const isChurch = tab === "church";
+      const catalog = isChurch
+        ? CHURCH_SERVICE_CATALOG.map((x, i) => ({ index: i + 1, name: x.name, qty: x.qty, conditionNow: "Condition now", remarksIssue: "", conditionReturn: "Condition on return", remarksReturn: "", issued: true, returned: false }))
+        : INVENTORY_PASS_CATALOG.map((name, i) => ({ index: i + 1, name, qty: "", conditionNow: "Condition now", remarksIssue: "", conditionReturn: "Condition on return", remarksReturn: "", issued: false, returned: false }));
       const items = (row && Array.isArray(row.items) && row.items.length) ? row.items : catalog;
-      document.getElementById("passModalTitle").textContent = tab === "church" ? "New Church services equipment log" : "New Equipment gate pass (JCCTV inventory)";
+
+      document.getElementById("passModalTitle").textContent = isChurch ? "New Church services equipment log" : "New Equipment gate pass (JCCTV inventory)";
+      document.getElementById("passMetaEquipment").classList.toggle("hidden", isChurch);
+      document.getElementById("passMetaChurch").classList.toggle("hidden", !isChurch);
+      document.getElementById("passMetaChurch").classList.toggle("grid", isChurch);
+      document.getElementById("passLoggedInServiceWrap").classList.toggle("hidden", !isChurch);
+      document.getElementById("showOnlyIssuedToggle").checked = false;
+
       document.getElementById("passDateInput").value = row ? row.date : state.filterDate;
       document.getElementById("passSerialInput").value = row ? (row.serial || "") : "";
       document.getElementById("passIssuedByInput").value = row ? rowOwner(row) : u;
-      document.getElementById("passItemsList").innerHTML = items.map((it, idx) => `
-        <div class="bg-[#0b101b] border border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="font-semibold text-white">${it.index || idx + 1}. ${xmlEscape(it.name)}</div>
-          <div class="flex items-center gap-2">
-            <input data-idx="${idx}" type="number" min="0" value="${it.qty || 0}" class="p-qty w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" />
-            <label class="flex items-center gap-1"><input data-idx="${idx}" type="checkbox" class="p-iss" ${it.issued ? "checked" : ""} /> Issued</label>
-            <label class="flex items-center gap-1"><input data-idx="${idx}" type="checkbox" class="p-ret" ${it.returned ? "checked" : ""} /> Returned</label>
+      document.getElementById("passPurposeInput").value = row ? (row.purpose || "") : "";
+      document.getElementById("passIssuedToInput").value = row ? (row.issuedTo || "") : "";
+      document.getElementById("passSecurityOfficerInput").value = row ? (row.securityOfficer || "") : "";
+      document.getElementById("passServiceDayInput").value = row ? (row.serviceDay || "-") : "-";
+      document.getElementById("passLoggedOutServiceInput").value = row ? (row.loggedOutService || "-") : "-";
+      document.getElementById("passChurchIssuedToInput").value = row ? (row.issuedTo || "") : "";
+      document.getElementById("passChurchSecurityInput").value = row ? (row.securityOfficer || "") : "";
+      document.getElementById("passOtherItemsInput").value = row ? (row.otherItems || "") : "";
+      document.getElementById("passLoggedInServiceInput").value = row ? (row.loggedInService || "-") : "-";
+      document.getElementById("passReturnedByInput").value = row ? (row.returnedBy || "") : "";
+      document.getElementById("passDateReturnedInput").value = row ? (row.dateReturned || "") : "";
+      document.getElementById("passReturnSecurityInput").value = row ? (row.returnSecurityCheck || "") : "";
+      document.getElementById("passDetailsInput").value = row ? (row.notes || "") : "";
+
+      document.getElementById("passItemsList").innerHTML = items.map((it, idx) => {
+        const sec = getCatalogSection(tab, idx);
+        const qtyVal = (it.qty === 0 || it.qty === "" || it.qty == null) ? "" : it.qty;
+        return `
+          ${sec ? `<div class="text-[11px] font-bold tracking-wider uppercase text-sky-400 pt-2 pb-0.5 border-b border-slate-800">${xmlEscape(sec)}</div>` : ""}
+          <div data-issued="${it.issued ? "1" : "0"}" class="pass-item-row bg-[#0b101b] border border-slate-800 rounded-lg p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-white">${it.index || idx + 1}. ${xmlEscape(it.name)}</div>
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-slate-200"><input data-idx="${idx}" type="checkbox" class="p-iss" ${it.issued ? "checked" : ""} /> Issued</label>
+                <label class="inline-flex items-center gap-1.5 text-slate-200"><input data-idx="${idx}" type="checkbox" class="p-ret" ${it.returned ? "checked" : ""} /> Returned</label>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <div class="sm:col-span-2 flex items-center gap-1.5">
+                <span class="text-slate-400">Qty</span>
+                <input data-idx="${idx}" type="number" min="0" value="${xmlEscape(qtyVal)}" class="p-qty w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" />
+              </div>
+              <div class="sm:col-span-10">
+                ${conditionSelectHtml("p-cond-now w-full", it.conditionNow)}
+              </div>
+            </div>
+            <input data-idx="${idx}" type="text" value="${xmlEscape(it.remarksIssue || "")}" placeholder="Remarks on issue" class="p-rem-issue w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-white" />
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <div class="sm:col-span-4">
+                ${conditionSelectHtml("p-cond-ret w-full", it.conditionReturn || "Condition on return")}
+              </div>
+              <div class="sm:col-span-8">
+                <input data-idx="${idx}" type="text" value="${xmlEscape(it.remarksReturn || "")}" placeholder="Remarks on return" class="p-rem-ret w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-white" />
+              </div>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      const applyIssuedFilter = () => {
+        const onlyIssued = document.getElementById("showOnlyIssuedToggle").checked;
+        document.querySelectorAll("#passItemsList .pass-item-row").forEach(rowEl => {
+          const iss = rowEl.querySelector(".p-iss")?.checked;
+          rowEl.classList.toggle("hidden", onlyIssued && !iss);
+        });
+      };
+      document.getElementById("showOnlyIssuedToggle").onchange = applyIssuedFilter;
+      document.querySelectorAll("#passItemsList .p-iss").forEach(cb => cb.addEventListener("change", applyIssuedFilter));
+
       document.getElementById("passModal").classList.remove("hidden");
       document.getElementById("passModal").classList.add("flex");
     }
@@ -742,11 +897,16 @@
       });
       document.getElementById("savePassBtn").addEventListener("click", () => {
         const tab = state.activeTab;
+        const isChurch = tab === "church";
         const u = currentAccount();
-        const items = Array.from(document.querySelectorAll("#passItemsList > div")).map((el, i) => ({
+        const items = Array.from(document.querySelectorAll("#passItemsList .pass-item-row")).map((el, i) => ({
           index: i + 1,
-          name: el.querySelector(".font-semibold").textContent.replace(/^\d+\.\s*/, ""),
+          name: el.querySelector(".font-bold").textContent.replace(/^\d+\.\s*/, ""),
           qty: Number(el.querySelector(".p-qty").value) || 0,
+          conditionNow: el.querySelector(".p-cond-now").value,
+          remarksIssue: el.querySelector(".p-rem-issue").value.trim(),
+          conditionReturn: el.querySelector(".p-cond-ret").value,
+          remarksReturn: el.querySelector(".p-rem-ret").value.trim(),
           issued: el.querySelector(".p-iss").checked,
           returned: el.querySelector(".p-ret").checked
         }));
@@ -756,6 +916,17 @@
           serial: document.getElementById("passSerialInput").value.trim(),
           date: document.getElementById("passDateInput").value || state.filterDate,
           weekLabel: computeWeekLabel(document.getElementById("passDateInput").value || state.filterDate),
+          purpose: isChurch ? "" : document.getElementById("passPurposeInput").value.trim(),
+          issuedTo: (isChurch ? document.getElementById("passChurchIssuedToInput").value : document.getElementById("passIssuedToInput").value).trim(),
+          securityOfficer: (isChurch ? document.getElementById("passChurchSecurityInput").value : document.getElementById("passSecurityOfficerInput").value).trim(),
+          serviceDay: isChurch ? document.getElementById("passServiceDayInput").value : "",
+          loggedOutService: isChurch ? document.getElementById("passLoggedOutServiceInput").value : "",
+          loggedInService: isChurch ? document.getElementById("passLoggedInServiceInput").value : "",
+          otherItems: document.getElementById("passOtherItemsInput").value.trim(),
+          returnedBy: document.getElementById("passReturnedByInput").value.trim(),
+          dateReturned: document.getElementById("passDateReturnedInput").value,
+          returnSecurityCheck: document.getElementById("passReturnSecurityInput").value.trim(),
+          notes: document.getElementById("passDetailsInput").value.trim(),
           status: allReturned ? "RETURNED" : "OPEN",
           items, ts: Date.now()
         };
@@ -763,8 +934,11 @@
           const ex = (state.data[tab] || []).find(r => r.id === state.editingPassId);
           if (!ex || !canModifyRow(ex)) return showToast("Access denied.", "error");
           Object.assign(ex, rec);
+          recordAudit("UPDATE", tab, ex.id, `Updated ${rec.title}`);
         } else {
-          state.data[tab].push({ id: `${tab}_${Date.now()}`, user: u, ...rec });
+          const id = `${tab}_${Date.now()}`;
+          state.data[tab].push({ id, user: u, ...rec });
+          recordAudit("CREATE", tab, id, `Created ${rec.title}`);
         }
         saveLocal();
         document.getElementById("passModal").classList.add("hidden");
