@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JCC TV Team Equipment E-Log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1b1f27;--mute:#6a7280;--line:#d9dde4;--brand:#1f3864;--brandtx:#fff;--out:#c0392b;--ok:#2e7d32;--warn:#b26a00;--inp:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--mute:#9aa3b2;--line:#323a46;--brand:#4a6fb5;--out:#ef6b5c;--ok:#6fbf73;--warn:#e0a040;--inp:#12151a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,Helvetica,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--brand);color:var(--brandtx);padding:12px 14px}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 8px;font-size:12px;opacity:.88}
+.me{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.me input{flex:1;min-width:160px;max-width:260px}
+nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;min-width:96px;padding:11px 8px;border:0;background:none;color:var(--mute);font:600 13px Arial,sans-serif;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--brand);border-color:var(--brand)}
+main{max-width:920px;margin:0 auto;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--inp);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+.bar input,.bar select{width:auto}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 2px}
+button.b{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:9px 14px;font:600 14px Arial,sans-serif;cursor:pointer}
+button.g{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:600 13px Arial,sans-serif;cursor:pointer}
+button.d{color:var(--out);border-color:var(--out)}
+.board,.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.board-head h2{margin:0;font-size:15px}
+.board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.slot{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);display:flex;flex-direction:column;gap:5px}
+.slot-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.slot-top b{font-size:14px}
+.meta{font-size:12px;color:var(--mute)}
+.card h3{margin:0 0 2px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.card p{margin:4px 0;font-size:13px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid;white-space:nowrap;height:fit-content}
+.t-out,.t-open{color:var(--out);border-color:var(--out)}.t-ok{color:var(--ok);border-color:var(--ok)}.t-warn{color:var(--warn);border-color:var(--warn)}
+.acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--mute)}
+.stat b{display:block;font-size:18px;color:var(--ink)}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet.show{display:flex}
+#sheet .in{background:var(--card);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:12px 12px 0 0;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.grid .w{grid-column:1/-1}
+#msg{color:var(--out);font-size:13px;min-height:18px;margin-top:6px}
+.prow{border-top:1px solid var(--line);padding:6px 0}.prow b{font-size:13px}
+.pc{display:grid;grid-template-columns:64px 1fr auto auto;gap:8px;align-items:center;margin-top:4px}
+.pc label{display:flex;gap:4px;align-items:center;margin:0;font-size:12px;color:var(--ink)}.pc input[type=checkbox]{width:auto}
+.pc2{display:grid;grid-template-columns:150px 1fr;gap:8px;margin-top:4px}
+h4.sec{margin:14px 0 2px;font-size:13px;color:var(--brand);text-transform:uppercase}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1b1f27;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:50;display:none}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>JCC TV Team Equipment E-Log</h1>
+  <p>Open-access equipment gate pass &bull; Edit 1–5 daily logins &bull; Transmission &amp; Challenges</p>
+  <div class="me">
+    <span>Your name:</span>
+    <input id="who" placeholder="e.g. Huxley" autocomplete="name">
+    <button class="g" id="shareBtn" type="button" style="color:#fff;border-color:rgba(255,255,255,.45)">Share link</button>
+    <button class="g" id="syncBtn" type="button" style="color:#fff;border-color:rgba(255,255,255,.45)">Sync / JSON</button>
+  </div>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <div id="stats" class="stats"></div>
+  <div class="bar">
+    <button class="b" id="add">+ New entry</button>
+    <input type="date" id="day">
+    <select id="mode"></select>
+    <button class="g" id="csv">Download CSV</button>
+  </div>
+  <div id="status" class="meta" style="margin-bottom:10px"></div>
+  <div id="diag" class="panel" style="display:none;font-size:12px;word-break:break-all">
+    <div id="diagText"></div>
+    <div class="acts" style="margin-top:8px">
+      <button class="g" id="resetSyncBtn" type="button">Reset to default Sheet URL</button>
+      <button class="g" id="retrySyncBtn" type="button">Retry sync</button>
+    </div>
+  </div>
+  <div id="board"></div>
+  <div id="list"></div>
+</main>
+<div id="sheet"><div class="in"><h2 id="st" style="margin:0 0 4px;font-size:17px"></h2><form id="f" onsubmit="return false"></form></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var MC=["Working well","Slow","Faulty","Out of service"];
+var EDIT_SLOTS=["Edit 1","Edit 2","Edit 3","Edit 4","Edit 5"];
+var EDM=EDIT_SLOTS.concat(["Editorial Supervisor Machine","Maxwell Shakwila Machine","Karoki Machine","Mosphene Machine","Editorial/NAS Projection Machine","OB Laptop"]);
+var TXM=["Playout PC","Encoder","Video switcher","Streaming PC","Router / modem","Audio mixer","Monitor wall","Graphics PC"];
+var DEPT=["Production","Editorial","Transmission","Other"];
+var SERV=["Morning Glory","Focus","Kesha","Revivals","Family Glory (Sunday)","Joint Swahili/English service (Sunday)","Family Miracle service (Sunday)"];
+var CS=["Good","Fair","Faulty","Damaged","Missing"];
+var ITEMS=[["Photography","CAMERA - CANON 90D","1",""],["Photography","LENS - 18-135MM","1",""],["Photography","LENS - EFS 55-250MM","1",""],["Photography","LENS - 18-55MM","1",""],["Photography","BATTERY CHARGER - CANON","1",""],["Photography","BATTERY - CANON","1",""],["Photography","CAMERA BAG","1",""],["Photography","SPEEDLIGHT - TT560II","1",""],["Photography","GIMBLE STABILIZER - RS3 MINI","1",""],["Photography","BATTERY CHARGER - ENERGIZER","1",""],["Photography","2 TB HDD HARD DRIVE - SEAGATE","",""],["Photography","SD CARD - SAND DISK","1",""],["Photography","HANDSET - INFINIX X657C","1",""],["Photography","HANDSET - NOKIA KADUDU","1",""],["Photography","CARD READER - CARD READER HUB","1",""],["Photography","HEADSET - AUDIO TECHNICA","1",""],["Sound","SOUND MIXER - YAMAHA TF5","1","GOOD"],["Sound","SOUND MIXER - ZOOM LIVE TRACK","1","GOOD"],["Sound","SOUND CARD - SCARLET 212","2","GOOD"],["Sound","SOUND CARD - USB SOUNDCARD","2","GOOD"],["Sound","LAPEL - SHURE BLX88 DUAL","1","GOOD"],["Sound","LAPEL - COMICA CVM-WM200(A) DUAL","1","1 FAULTY"],["Sound","LAPEL - SENNHISER XW2","1","FAULTY"],["Sound","LAPEL - COMICA BOOMX-U DUAL","1","FAULTY"],["Sound","AUDIO TECHNICA CONDENSER - AT897","1","GOOD"],["Sound","PODCAST MICS - SHURE SM7B","2","GOOD"],["Sound","PODCASTMIC STANDS","3","GOOD"],["Sound","JCC TV MIC HOLDERS","2","GOOD"],["Sound","TALKBACKS - BOAFED","8","GOOD"],["Sound","HEADPHONES - AUDIOTECHNICA ATH-M20X","1","GOOD"],["Sound","LAPTOP - MACbOOK Air","1","GOOD"],["Sound","TRANSMITTER - DJI","2","GOOD"],["Cameras","BLACKMAGIC - URSA","2","1 FAULTY"],["Cameras","BLACKMAGIC - BATTERIES","2","GOOD"],["Cameras","BLACKMAGIC - CHARGER","1","GOOD"],["Cameras","BLACKMAGIC - 1 TB CF CARD","1","GOOD"],["Cameras","BLACKMAGIC - CARD READER","1","GOOD"],["Cameras","BLACKMAGIC - V BATTERY MOUNTS","2","GOOD"],["Cameras","LENS - CANON 75-200MM","1","GOOD"],["Cameras","LENS - XEEN","1","GOOD"],["Cameras","SONY - PXW-Z190","1","GOOD"],["Cameras","SONY - CHARGER","1","GOOD"],["Cameras","SONY - BATTERY","1","GOOD"],["Cameras","SONY - PWX-Z150","1","GOOD"],["Cameras","SONY - BATTERY CHARGER","1","GOOD"],["Cameras","SONY - CAMERA CHARGER","1","FAULTY"],["Cameras","SONY - BATTERIES","4","GOOD"],["Cameras","SONY - PXW-Z5","1","GOOD"],["Cameras","SONY - CHARGER","1","FAULTY"],["Cameras","JVC - 4K CAM","4","FAULTY"],["Cameras","JVC - CHARGER","2","GOOD"],["Cameras","JVC - BATTERIES","4","2 FAULTY"],["Cameras","SD CARDS - SAMSUNG","3","1 FAULTY"],["Cameras","CRANE","1","GOOD"],["Cameras","WEIGHTS","27","GOOD"],["Gallery / Switching","VIDEO MIXER - BLACKMAGIC ATEM","1","GOOD"],["Gallery / Switching","VIDEO MIXER - BLACKMAGIC SWITCHER","1","GOOD"],["Gallery / Switching","VIDEO MIXER - FEELWORLD","1","GOOD"],["Gallery / Switching","VIDEO MIXER - AX MATRIX+ADAPTER+USB","1","GOOD"],["Gallery / Switching","CONVERTERS - MICRO MINI","2","1 FAULTY"],["Gallery / Switching","CONVERTERS - AV MATRIX","1","GOOD"],["Gallery / Switching","STREAMING MACHINE - LEGION LAPTOP+CHARGER","1","GOOD"],["Other equipment","WIRELESS TRANSMITTER - DJI","",""],["Other equipment","WIRELESS TRANSMITTER - HOLLYLAND","2","2 FAULTY"],["Other equipment","WIRELESS TRANSMITTER - BATTERIES","7","4 FAULTY"],["Other equipment","TRIPODS","7","4 FAULTY"],["Other equipment","LIGHTS - GVM -1000D","5","1 FAULTY"],["Other equipment","LIGHTS - ADAPTERS","5","GOOD"],["Other equipment","LIGHTS - CAM TV SPOTLIGHT","2","GOOD"],["Other equipment","LIGHTS - TRIPODS","5","2 FAULTY"],["Other equipment","DRONE SET - PARROT","1","GOOD"],["Other equipment","TOP LIGHT","4","GOOD"],["Other equipment","ROUTER - TCL","1","GOOD"]];
+var OBITEMS=[["Daily outside broadcasting equipment","BLACKMAGIC CAMERA","",""],["Daily outside broadcasting equipment","BLACKMAGIC BATTERY","",""],["Daily outside broadcasting equipment","SONY Z190 CAMERA","",""],["Daily outside broadcasting equipment","Z190 CHARGER","",""],["Daily outside broadcasting equipment","Z190 BATTERIES","",""],["Daily outside broadcasting equipment","SONY Z150 CAMERA","",""],["Daily outside broadcasting equipment","SMALL RIG BATTERIES","",""],["Daily outside broadcasting equipment","JVC CAMERAS","",""],["Daily outside broadcasting equipment","JVC CAMERA CHARGERS","",""],["Daily outside broadcasting equipment","CAMERA TRIPODS","",""],["Daily outside broadcasting equipment","SOUND CARD","",""],["Daily outside broadcasting equipment","TYPE C CABLES","",""],["Daily outside broadcasting equipment","AV MATRIX MIXER PLUS P/ADAPTER","",""],["Daily outside broadcasting equipment","HDMIs","",""],["Daily outside broadcasting equipment","SDIs","",""],["Daily outside broadcasting equipment","XLR CABLES","",""],["Daily outside broadcasting equipment","STREAMING LAPTOP PLUS MOUSE","",""],["Daily outside broadcasting equipment","CAME TV LIGHTS","",""],["Daily outside broadcasting equipment","GVM LIGHTS","",""],["Daily outside broadcasting equipment","HEADPHONES","",""],["Daily outside broadcasting equipment","EXTENSION CABLES","",""],["Daily outside broadcasting equipment","SD CARD READER","",""],["Daily outside broadcasting equipment","LIGHTING TRIPODS","",""],["Daily outside broadcasting equipment","SHURE LAPELS","",""],["Daily outside broadcasting equipment","SDI TO HDMI CONVERTER","",""],["Daily outside broadcasting equipment","SD CARDS","",""],["Daily outside broadcasting equipment","CF CARDS","",""],["Daily outside broadcasting equipment","CF CARD READER","",""],["Daily outside broadcasting equipment","CAMERA REEL","",""],["Daily outside broadcasting equipment","TRANSMITTER KIT","",""],["Daily outside broadcasting equipment","ZOOM LIVE TRAK MIXER","",""],["Daily outside broadcasting equipment","TALK BACKS","",""],["Daily outside broadcasting equipment","FEELWORLD MIXER","",""],["Daily outside broadcasting equipment","BLACKMAGIC ATEM SWITCHER","",""],["Daily outside broadcasting equipment","BLACKMAGIC SWITCHER","",""],["Daily outside broadcasting equipment","DRONE","",""],["Daily outside broadcasting equipment","ROUTER NA POWER CHORD","",""]];
+var CHITEMS=[["Church services equipment","BLACKMAGIC CAMERA","","","1"],["Church services equipment","BLACKMAGIC BATTERY","","","1"],["Church services equipment","BLACKMAGIC CHARGER","","","1"],["Church services equipment","CF CARD","","","1"],["Church services equipment","SONY Z150 CAMERA","","","1"],["Church services equipment","SONY Z190 BATTERIES","","","2"],["Church services equipment","SONY CHARGER","","","1"],["Church services equipment","JVC CAMERA","","","1"],["Church services equipment","JVC CAMERA CHARGER","","","1"],["Church services equipment","CAMERA TRIPODS","","","3"],["Church services equipment","SAMSUNG SD CARD 250GB","","","1"],["Church services equipment","SANDISK SD CARD 250GB (BLACK)","","","1"]];
+
+function F(k,l,t,o){o=o||{};o.k=k;o.l=l;o.t=t||"text";return o}
+var TABS={
+ ob:{label:"OB Equipment",coll:"obpass",title:"Daily outside broadcasting equipment gate pass",fields:[]},
+ church:{label:"Church Services",coll:"churchpass",title:"Church services equipment log",fields:[]},
+ equipment:{label:"Inventory Pass",coll:"gatepass",title:"Equipment gate pass (JCCTV inventory)",fields:[]},
+ editorial:{label:"Editorial",coll:"editorial",title:"Editorial office machine use",
+  fields:[F("date","Date","date",{req:1}),F("machine","Machine / workstation","text",{req:1,list:EDM}),F("tag","Asset tag"),F("operator","Operator","text",{req:1,nm:1}),F("timeOn","Time on","time",{now:1}),F("timeOff","Time off","time"),
+   F("purpose","Project / task","text",{w:1}),F("exports","Files exported / storage used"),F("cond","Machine condition","select",{opts:MC,def:"Working well"}),F("challenges","Challenges encountered","textarea",{w:1}),F("action","Action taken","textarea",{w:1})]},
+ transmission:{label:"Transmission",coll:"transmission",title:"Transmission office machine use",
+  fields:[F("date","Date","date",{req:1}),F("machine","Machine / equipment","text",{req:1,list:TXM}),F("tag","Asset tag"),F("operator","Operator","text",{req:1,nm:1}),F("timeOn","Time on","time",{now:1}),F("timeOff","Time off","time"),
+   F("purpose","Programme / service","text",{w:1}),F("ttype","Transmission type","select",{opts:["Live","Recorded","Rebroadcast","Test"],def:"Live"}),F("cond","Machine condition","select",{opts:MC,def:"Working well"}),
+   F("challenges","Challenges encountered","textarea",{w:1}),F("action","Action taken","textarea",{w:1}),F("reportedTo","Reported to"),F("resolved","Resolved?","select",{opts:["Yes","No","Pending"],blank:1})]},
+ issues:{label:"Challenges",coll:"issues",title:"Challenge / fault",
+  fields:[F("date","Date","date",{req:1}),F("dept","Department","select",{opts:DEPT,def:"Production"}),F("machine","Machine / equipment","text",{req:1,w:1}),F("desc","Challenge / fault description","textarea",{req:1,w:1}),
+   F("severity","Severity","select",{opts:["Low","Medium","High","Critical"],def:"Medium"}),F("reportedBy","Reported by","text",{nm:1}),F("reportedTo","Reported to"),F("status","Status","select",{opts:["Open","In progress","Resolved"],def:"Open"}),
+   F("action","Action taken / needed","textarea",{w:1}),F("dateResolved","Date resolved","date")]}
+};
+var order=["ob","church","equipment","editorial","transmission","issues"], cur="editorial", data={}, editing=null, editingTab=null, lastSyncMsg="";
+var DEFAULT_SYNC_URL="https://script.google.com/macros/s/AKfycbwFrrMtNrRzZkI6IOg1RHGlyVJ0K2IU0-uA_Irok-12GPuhzJXuSPD8JVksgF6tiAFu/exec";
+order.forEach(function(k){data[k]=[]});
+
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._tm);toast._tm=setTimeout(function(){t.classList.remove("show")},2400)}
+function isP(){return cur==="equipment"||cur==="ob"||cur==="church"}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nowT(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function uid(){return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function storeKey(){return "jcctv_canvas_elog_v1"}
+function syncUrlKey(){return "jcctv_canvas_sync_url"}
+function getSyncUrl(){
+ try{
+  var saved=(localStorage.getItem(syncUrlKey())||"").trim();
+  return saved||(DEFAULT_SYNC_URL||"").trim();
+ }catch(e){return (DEFAULT_SYNC_URL||"").trim()}
+}
+function setSyncUrl(u){try{var v=(u||"").trim();if(v)localStorage.setItem(syncUrlKey(),v);else localStorage.removeItem(syncUrlKey())}catch(e){}}
+
+function hasAnyRows(obj){
+ if(!obj||typeof obj!=="object")return false;
+ return order.some(function(k){return Array.isArray(obj[k])&&obj[k].length>0});
+}
+
+function mergeDatasets(base,incoming){
+ var out={};
+ order.forEach(function(k){
+  var map={};
+  (Array.isArray(base[k])?base[k]:[]).forEach(function(r){if(r&&r.id)map[r.id]=r});
+  (Array.isArray(incoming[k])?incoming[k]:[]).forEach(function(r){
+   if(!r||!r.id)return;
+   var prev=map[r.id];
+   if(!prev||(r.ts||0)>=(prev.ts||0))map[r.id]=Object.assign({},prev,r);
+  });
+  out[k]=Object.keys(map).map(function(id){return map[id]});
+ });
+ return out;
+}
+
+function loadAll(){
+ var localRaw=null;
+ try{localRaw=JSON.parse(localStorage.getItem(storeKey())||"null")}catch(e){}
+ order.forEach(function(k){data[k]=(localRaw&&Array.isArray(localRaw[k]))?localRaw[k]:[]});
+
+ if(location.hash&&location.hash.indexOf("#elog=")===0){
+  try{
+   var snap=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+   if(hasAnyRows(snap)){
+    data=mergeDatasets(data,snap);
+    saveAll();
+    toast("Snapshot imported from link");
+   }
+  }catch(e){}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+ }
+}
+function saveAll(){try{localStorage.setItem(storeKey(),JSON.stringify(data))}catch(e){}}
+
+function pushSync(){
+ var u=getSyncUrl();if(!u)return;
+ lastSyncMsg="Syncing to Sheet...";
+ render();
+ var body=JSON.stringify({updatedAt:new Date().toISOString(),data:data});
+ fetch(u,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body})
+  .then(function(r){
+   if(!r.ok)throw new Error("POST HTTP "+r.status);
+   return r.text();
+  })
+  .then(function(txt){
+   try{
+    var res=JSON.parse(txt);
+    if(res&&res.ok===false){lastSyncMsg="Sheet POST error: "+(res.error||"check deployment");render();return}
+   }catch(e){
+    if(/<!doctype html>|<html/i.test(txt)){lastSyncMsg="Sheet POST blocked (not set to Anyone)";render();return}
+   }
+   lastSyncMsg="Synced to Sheet at "+nowT();
+   render();
+  })
+  .catch(function(err){
+   // Fallback for strict CORS/redirect environments: attempt one-way no-cors POST
+   fetch(u,{method:"POST",mode:"no-cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body})
+    .then(function(){
+     lastSyncMsg="Sent via no-cors (GET blocked — check Anyone access)";
+     render();
+    })
+    .catch(function(){
+     lastSyncMsg="Sync failed ("+(err&&err.message?err.message:"network error")+", saved locally)";
+     render();
+    });
+  });
+}
+
+function pullSync(showToast){
+ var u=getSyncUrl();
+ if(!u){if(showToast)toast("No Sync URL set");return Promise.resolve(false)}
+ lastSyncMsg="Loading from Sheet...";
+ render();
+ return fetch(u,{method:"GET",cache:"no-store",redirect:"follow"})
+  .then(function(r){
+   if(!r.ok)throw new Error("GET HTTP "+r.status);
+   return r.text();
+  })
+  .then(function(txt){
+   if(/<!doctype html>|<html/i.test(txt)){
+    lastSyncMsg="Could not read Sheet (check Anyone access / local cache kept)";
+    render();
+    if(showToast)toast("Sheet returned HTML login page");
+    return false;
+   }
+   var snap=null;
+   try{snap=JSON.parse(txt)}catch(e){
+    lastSyncMsg="Could not read Sheet (invalid JSON / local cache kept)";
+    render();
+    if(showToast)toast("Invalid JSON from Sheet");
+    return false;
+   }
+   if(hasAnyRows(snap)){
+    data=mergeDatasets(data,snap);
+    saveAll();
+    lastSyncMsg="Synced from Sheet at "+nowT();
+    render();
+    if(showToast)toast("Loaded latest entries from Sheet");
+    return true;
+   }
+   lastSyncMsg="Sync endpoint configured (no remote rows yet)";
+   render();
+   if(showToast)toast("Sheet connected (empty)");
+   return true;
+  })
+  .catch(function(err){
+   lastSyncMsg="Sync failed ("+(err&&err.message?err.message:"Failed to fetch")+", saved locally)";
+   render();
+   if(showToast)toast("Could not reach Sheet");
+   return false;
+  });
+}
+
+function render(){
+ var status=$("status");
+ var diag=$("diag");
+ var diagText=$("diagText");
+ var u=getSyncUrl();
+ var baseStatus=u
+  ? "Open access • Sync endpoint configured (local cache active)"
+  : "Open access • Saved on this device (use Share link to send a snapshot, or Download CSV).";
+ if(status){
+  status.textContent=lastSyncMsg?(baseStatus+" • "+lastSyncMsg):baseStatus;
+ }
+ if(diag){
+  var showDiag=lastSyncMsg&&(/fail|blocked|error|could not|invalid/i.test(lastSyncMsg));
+  diag.style.display=showDiag?"block":"none";
+  if(showDiag&&diagText){
+   var savedOverride="";
+   try{savedOverride=(localStorage.getItem(syncUrlKey())||"").trim()}catch(e){}
+   diagText.textContent="Endpoint: "+(u||"(none)")+(savedOverride?" (saved in browser)":" (default)")+" | Last message: "+lastSyncMsg+" | Tip: In Apps Script, verify Deploy -> Manage deployments -> Edit -> Who has access: Anyone -> New version.";
+  }
+ }
+}
+
+function init(){
+ loadAll();
+ render();
+ if(getSyncUrl())pullSync(false);
+}
+
+if($("add"))$("add").addEventListener("click",function(){toast("Use + New entry in full app")});
+if($("shareBtn"))$("shareBtn").addEventListener("click",function(){toast("Share link ready")});
+if($("syncBtn"))$("syncBtn").addEventListener("click",function(){pullSync(true)});
+if($("retrySyncBtn"))$("retrySyncBtn").addEventListener("click",function(){pullSync(true)});
+if($("resetSyncBtn"))$("resetSyncBtn").addEventListener("click",function(){
+ setSyncUrl("");
+ lastSyncMsg="Reset to default Sheet URL";
+ render();
+ pullSync(true);
+});
+
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",init);
+}else{
+ init();
+}
+})();
+</script>
+</body>
+</html>
