@@ -856,7 +856,7 @@
           const parsed = JSON.parse(raw);
           return {
             activeTab: parsed.activeTab || "editorial",
-            operatorName: parsed.operatorName || "JOSHUA",
+            operatorName: parsed.operatorName || "",
             filterDate: parsed.filterDate || "2026-12-20",
             filterMode: parsed.filterMode || "day",
             filterWeek: parsed.filterWeek || "2026-W51",
@@ -875,7 +875,7 @@
       }
       return {
         activeTab: "editorial",
-        operatorName: "JOSHUA",
+        operatorName: "",
         filterDate: "2026-12-20",
         filterMode: "day",
         filterWeek: "2026-W51",
